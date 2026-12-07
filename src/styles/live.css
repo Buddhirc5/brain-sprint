@@ -588,3 +588,16 @@ kbd { font: 700 11px/1 var(--body); border: 1.5px solid currentColor; border-rad
 .lv-look .chibi { border-radius: 50%; }
 .lv-player .lv-badge { background: #fff; color: var(--c); border-radius: 12px; box-shadow: none; }
 .lv-mypick { width: 110px; height: 110px; border-radius: 28px; background: var(--c); color: var(--t); }
+
+/* ---------- player phone: white cards to match the stage (keeps the screen colour changes and all motion) ---------- */
+.lv-player.light .lv-pad {
+  background: #fff; color: var(--ink); border: 0;
+  box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 8px 20px -10px rgba(16,24,40,.18), inset 0 0 0 2px #E4E7EC;
+}
+.lv-player.light .lv-pad:active { box-shadow: 0 1px 2px rgba(16,24,40,.08), inset 0 0 0 3px var(--c); }
+.lv-player.light .lv-pad .lv-badge { background: var(--c); color: var(--t); border-radius: 14px; }
+.lv-player.light .lv-pqtext { box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 8px 20px -10px rgba(16,24,40,.18), inset 0 0 0 1px #E4E7EC; }
+.lv-player.light .lv-pbrand, .lv-player.light .lv-pscore, .lv-player.light .lv-pmode { box-shadow: 0 1px 2px rgba(16,24,40,.08), inset 0 0 0 1px #E4E7EC; }
+.lv-player.light .lv-mypick { border: 0; box-shadow: 0 10px 24px -8px rgba(16,24,40,.3), inset 0 0 0 4px #fff; }
+.lv-player.light .lv-vicon { box-shadow: 0 10px 24px -8px rgba(16,24,40,.3); }
+.lv-player.light .lv-meCard { box-shadow: 0 8px 20px -10px rgba(16,24,40,.25); }
