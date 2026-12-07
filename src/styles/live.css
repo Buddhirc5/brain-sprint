@@ -503,3 +503,4 @@ kbd { font: 700 11px/1 var(--body); border: 1.5px solid currentColor; border-rad
   .rb-world, .rb-runner, .rb-pip { transition: none; }
   .rb-runner .rb-body, .rb-dot, .rb-call, .rb-count-big { animation: none !important; }
 }
+.lv-redo { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 10px; }

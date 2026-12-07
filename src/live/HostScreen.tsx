@@ -8,7 +8,7 @@ import { useApi } from "../app/ApiCtx";
 import { useTenantPub } from "../pages/useTenantPub";
 import { absUrl, href } from "../app/router";
 import { qrDataUrl } from "../lib/qr";
-import { toCSV } from "../lib/security";
+import { keepAlive, toCSV } from "../lib/security";
 import { isDemo } from "../api/demo/guard";
 import { Chibi, Mascot } from "../components/Chibi";
 import { LogoMark } from "../components/Logo";
@@ -86,6 +86,9 @@ function Stage({ pub, sessionId }: { pub: TenantPublic; sessionId: string }) {
   const [soundOn, setSoundOn] = useState(sound.on);
   const [full, setFull] = useState(!!document.fullscreenElement);
   const [ending, setEnding] = useState(false);
+  const [restarting, setRestarting] = useState(false);
+  // a hands-free screen: count it as activity so the admin tab behind it doesn't sign everyone out
+  useEffect(() => keepAlive(), []);
 
   useEffect(() => {
     const t = setTimeout(() => setMissing(true), 6000);
@@ -123,7 +126,7 @@ function Stage({ pub, sessionId }: { pub: TenantPublic; sessionId: string }) {
   const finished = players.filter((p) => p.finished).length;
 
   const act = useCallback(
-    async (action: "start" | "reveal" | "board" | "next" | "end" | "kick", arg?: string) => {
+    async (action: "start" | "reveal" | "board" | "next" | "end" | "kick" | "reopen", arg?: string) => {
       sound.unlock();
       setBusy(true);
       await run(() => api.liveControl(sessionId, action, arg));
@@ -147,18 +150,20 @@ function Stage({ pub, sessionId }: { pub: TenantPublic; sessionId: string }) {
   const left = remainingMs(s, now);
   const revealed = useRef(-2);
   const allIn = state === "question" && players.length > 0 && (v?.answered ?? 0) >= players.length;
+  // keyed on when the question opened, so a restarted question closes by itself again
+  const openedAt = s?.qStartedAt ?? -1;
   useEffect(() => {
-    if (state !== "question" || race || revealed.current === qIndex) return;
+    if (state !== "question" || race || revealed.current === openedAt) return;
     const wait = allIn ? 900 : left + 250;
     const t = setTimeout(() => {
-      if (revealed.current === qIndex) return;
-      revealed.current = qIndex;
+      if (revealed.current === openedAt) return;
+      revealed.current = openedAt;
       void api.liveControl(sessionId, "reveal").catch(() => undefined);
     }, wait);
     return () => clearTimeout(t);
     // left is recomputed often; only (re)arm on the second boundary
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, qIndex, allIn, Math.ceil(left / 1000), api, sessionId, race]);
+  }, [state, qIndex, openedAt, allIn, Math.ceil(left / 1000), api, sessionId, race]);
 
   /* sounds */
   useEffect(() => {
@@ -295,11 +300,40 @@ function Stage({ pub, sessionId }: { pub: TenantPublic; sessionId: string }) {
             </span>
           )}
           {state === "board" && <span className="lv-hint">Up next: question {qIndex + 2} of {s.total}</span>}
+          {(state === "reveal" || state === "board") && !race && (
+            <button type="button" className="btn ghost lv-redo" disabled={busy} onClick={() => setRestarting(true)} title="Closed too early? Run this question again">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+              Restart question
+            </button>
+          )}
           <button type="button" className={`btn ${state === "question" ? "white" : "lime"} lv-go`} disabled={primary.disabled || busy} onClick={primary.go}>
             {primary.label}
             <kbd>Space</kbd>
           </button>
         </footer>
+      )}
+
+      {restarting && (
+        <Modal label="Restart this question" onClose={() => setRestarting(false)}>
+          <h3>Restart question {qIndex + 1}?</h3>
+          <p>Use this if the question was skipped by mistake. Answers to it are cleared, points and streaks go back to how they were before it, and the timer starts again for everyone.</p>
+          <div className="row end">
+            <button type="button" className="btn ghost small" onClick={() => setRestarting(false)}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn primary small"
+              data-autofocus
+              onClick={() => {
+                setRestarting(false);
+                void act("reopen");
+              }}
+            >
+              Restart question
+            </button>
+          </div>
+        </Modal>
       )}
 
       {ending && (

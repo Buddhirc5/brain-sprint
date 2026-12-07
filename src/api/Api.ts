@@ -214,7 +214,7 @@ export interface Api {
   /* ---- live quiz (game-show style) ---- */
   liveCreate(tenantId: string, gid: string, opts: { guests: boolean; race?: boolean }): Promise<LiveSession>;
   /** host actions: start → question → reveal → board → next question … → ended */
-  liveControl(sessionId: string, action: "start" | "reveal" | "board" | "next" | "end" | "kick", arg?: string): Promise<void>;
+  liveControl(sessionId: string, action: "start" | "reveal" | "board" | "next" | "end" | "kick" | "reopen", arg?: string): Promise<void>;
   /** Delete a finished live game with its players and answers (admins). */
   liveDelete(sessionId: string): Promise<void>;
   watchLiveHost(sessionId: string, cb: (v: LiveHostView) => void): Unsub;
