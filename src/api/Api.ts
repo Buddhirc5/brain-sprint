@@ -219,7 +219,7 @@ export interface Api {
   liveDelete(sessionId: string): Promise<void>;
   watchLiveHost(sessionId: string, cb: (v: LiveHostView) => void): Unsub;
   liveFind(pin: string): Promise<{ sessionId: string; tenantId: string; slug: string; title: string; guests: boolean } | null>;
-  liveJoin(sessionId: string, nick?: string): Promise<{ livePlayerId: string }>; // uses the player card when signed in
+  liveJoin(sessionId: string, nick?: string, look?: number): Promise<{ livePlayerId: string }>; // uses the player card when signed in
   watchLivePlayer(sessionId: string, livePlayerId: string, cb: (v: { session: LiveSession; me: import("../types").LivePlayer | null; rank: number; count: number; answered: boolean; lastOk: boolean | null; ahead?: { nick: string; score: number } | null; race?: import("../types").LiveRaceMe }) => void): Unsub;
   liveAnswer(sessionId: string, livePlayerId: string, qIndex: number, choice: string): Promise<void>;
 

@@ -7,11 +7,11 @@ import { useTenantPub } from "../pages/useTenantPub";
 import { href, nav } from "../app/router";
 import { isDemo } from "../api/demo/guard";
 import { ApiError } from "../api/Api";
-import { Chibi, Mascot } from "../components/Chibi";
+import { Chibi, Mascot, lookCount } from "../components/Chibi";
 import { CountUp, Icon, confetti } from "../components/ui";
 import { Loading } from "../App";
 import type { LivePlayer, LiveRaceMe, LiveSession, Player, TenantPublic } from "../types";
-import { Shape, TILES, fmtPts, fmtRaceTime, optionsOf, ordinal, remainingMs, tileOf, tileVars, useNow } from "./common";
+import { TILES, fmtPts, fmtRaceTime, optionsOf, ordinal, remainingMs, tileOf, tileVars, useNow } from "./common";
 import "../styles/live.css";
 import { setReturnTo } from "../app/returnTo";
 import { LIVE_PASS, getJoinKey, setJoinKey } from "../app/joinKey";
@@ -165,11 +165,28 @@ function Msg({ title, text, children }: { title: string; text: string; children?
   );
 }
 
+/** Pick the character you play as in this game. */
+function LookPicker({ value, onPick }: { value: number | null; onPick: (l: number) => void }) {
+  return (
+    <div className="lv-looks">
+      <span className="lv-lbl">Choose your character</span>
+      <div className="lv-lookgrid" role="radiogroup" aria-label="Choose your character">
+        {Array.from({ length: lookCount }, (_, i) => (
+          <button key={i} type="button" role="radio" aria-checked={value === i} aria-label={`Character ${i + 1}`} className={`lv-look ${value === i ? "on" : ""}`} onClick={() => onPick(i)}>
+            <Chibi look={i} size={52} still />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function JoinFlow({ found, pub, onLeave }: { found: Found; pub: TenantPublic; onLeave: () => void }) {
   const { api } = useApi();
   const [card, setCard] = useState<Player | null | undefined>(undefined);
   const [lpid, setLpid] = useState<string | null>(() => readMine(found.sessionId));
   const [nick, setNick] = useState("");
+  const [look, setLook] = useState<number | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -188,7 +205,7 @@ function JoinFlow({ found, pub, onLeave }: { found: Found; pub: TenantPublic; on
     setErr("");
     setBusy(true);
     try {
-      const r = await api.liveJoin(found.sessionId, n);
+      const r = await api.liveJoin(found.sessionId, n, look ?? undefined);
       saveMine(found.sessionId, r.livePlayerId);
       setLpid(r.livePlayerId);
     } catch (e) {
@@ -231,12 +248,13 @@ function JoinFlow({ found, pub, onLeave }: { found: Found; pub: TenantPublic; on
       <div className="lv-phone lv-enter">
         {head}
         <div className="lv-meCard">
-          <Chibi look={card.look} equipped={card.equipped} variant="full" size={170} mood="cheer" />
+          <Chibi look={look ?? card.look} equipped={look == null || look === card.look ? card.equipped : undefined} variant="full" size={150} mood="cheer" />
           <b>{card.name}</b>
           <span className="fine">
             {card.unit} · playing with your player card
           </span>
         </div>
+        <LookPicker value={look ?? card.look} onPick={setLook} />
         {err && (
           <p className="err" role="alert">
             {err}
@@ -266,6 +284,7 @@ function JoinFlow({ found, pub, onLeave }: { found: Found; pub: TenantPublic; on
             Pick a nickname
           </label>
           <input id="lv-nick" className="lv-pininput" maxLength={16} autoComplete="nickname" placeholder="Nickname" value={nick} autoFocus onChange={(e) => setNick(e.target.value)} />
+          <LookPicker value={look} onPick={setLook} />
           {err && (
             <p className="err" role="alert">
               {err}
@@ -549,10 +568,7 @@ function Controller({ found, pub, lpid, onGone, onLeave }: { found: Found; pub: 
               const t = tileOf(rq, i);
               return (
                 <button key={o.choice} type="button" className="lv-pad" style={tileVars(t, i)} disabled={sending} onClick={() => void raceAnswer(r.index, o.choice)} aria-label={`${TILES[t].letter}: ${o.label}`}>
-                  <span className="lv-badge">
-                    <Shape i={t} size={34} />
-                    <em>{TILES[t].letter}</em>
-                  </span>
+                  <span className="lv-badge">{TILES[t].letter}</span>
                   <span className="tx">{o.label}</span>
                 </button>
               );
@@ -571,8 +587,7 @@ function Controller({ found, pub, lpid, onGone, onLeave }: { found: Found; pub: 
         <div className="lv-pmsg">
           {pi >= 0 ? (
             <span className="lv-mypick" style={tileVars(tileOf(q, pi))}>
-              <Shape i={tileOf(q, pi)} size={60} />
-              <em>{TILES[tileOf(q, pi)].letter}</em>
+              {TILES[tileOf(q, pi)].letter}
             </span>
           ) : (
             <Mascot mood="think" size={120} />
@@ -603,10 +618,7 @@ function Controller({ found, pub, lpid, onGone, onLeave }: { found: Found; pub: 
               const t = tileOf(q, i);
               return (
                 <button key={o.choice} type="button" className="lv-pad" style={tileVars(t, i)} disabled={sending} onClick={() => void answer(o.choice)} aria-label={`${TILES[t].letter}: ${o.label}`}>
-                  <span className="lv-badge">
-                    <Shape i={t} size={34} />
-                    <em>{TILES[t].letter}</em>
-                  </span>
+                  <span className="lv-badge">{TILES[t].letter}</span>
                   <span className="tx">{o.label}</span>
                 </button>
               );

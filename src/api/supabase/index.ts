@@ -510,9 +510,9 @@ class SupabaseApi implements Api {
   async liveFind(pin: string) {
     return (await this.rpc<{ sessionId: string; tenantId: string; slug: string; title: string; guests: boolean } | null>("live_find", { p_pin: pin })) ?? null;
   }
-  async liveJoin(sessionId: string, nick?: string) {
+  async liveJoin(sessionId: string, nick?: string, look?: number) {
     this.needSession();
-    return this.rpc<{ livePlayerId: string }>("live_join", { p_sid: sessionId, p_nick: nick ?? null });
+    return this.rpc<{ livePlayerId: string }>("live_join", { p_sid: sessionId, p_nick: nick ?? null, p_look: look ?? null });
   }
   watchLivePlayer(sessionId: string, livePlayerId: string, cb: (v: LivePlayerPayload) => void): Unsub {
     const w = watch<LivePlayerPayload>({

@@ -1325,7 +1325,7 @@ class DemoApi implements Api {
     if (this.sess) store.tx((db2) => void ((db2.joinPasses ||= {})[`${s.tenantId}:${this.sess!.userId}`] = Date.now()));
     return { sessionId: s.id, tenantId: s.tenantId, slug: db.tenants[s.tenantId].slug, title: s.title, guests: s.guests };
   }
-  async liveJoin(sid: string, nick?: string) {
+  async liveJoin(sid: string, nick?: string, pick?: number) {
     const u = this.need();
     return store.tx((db) => {
       const s = db.live[sid];
@@ -1347,6 +1347,7 @@ class DemoApi implements Api {
         name = n;
         look = randInt(16);
       }
+      if (pick != null && Number.isInteger(pick) && pick >= 0 && pick < LOOK_COUNT) look = pick;
       let nickFinal = name;
       let k = 2;
       while (Object.values(lps).some((x) => x.nick.toLowerCase() === nickFinal.toLowerCase())) nickFinal = `${name} ${k++}`;

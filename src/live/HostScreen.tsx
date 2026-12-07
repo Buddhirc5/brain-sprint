@@ -15,7 +15,7 @@ import { LogoMark } from "../components/Logo";
 import { CountUp, Icon, Modal, confetti } from "../components/ui";
 import { Loading } from "../App";
 import type { LiveBoardRow, LiveHostView, Role, TenantPublic } from "../types";
-import { Shape, TILES, choiceIndex, fmtPts, fmtRaceTime, optionsOf, ordinal, remainingMs, tileOf, tileVars, useNow } from "./common";
+import { TILES, choiceIndex, fmtPts, fmtRaceTime, optionsOf, ordinal, remainingMs, tileOf, tileVars, useNow } from "./common";
 import { sound } from "./sound";
 import { RaceBroadcast } from "./RaceBroadcast";
 import { useStageMode } from "../app/stageTheme";
@@ -245,7 +245,6 @@ function Stage({ pub, sessionId }: { pub: TenantPublic; sessionId: string }) {
 
   return (
     <div className={`lv-host st-${state} ${mode} ${race && state === "question" ? "race-on" : ""}`}>
-      <Backdrop />
       <header className="lv-top">
         {brand}
         <div className="lv-top-mid">
@@ -368,22 +367,6 @@ function SoundIcon({ on }: { on: boolean }) {
       <path d="M4 9v6h4l5 4V5L8 9H4z" />
       {on ? <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /> : <path d="M17 9l5 6M22 9l-5 6" />}
     </svg>
-  );
-}
-
-/** Arena backdrop: glowing spotlights, a halftone floor and drifting brand doodles. */
-function Backdrop() {
-  return (
-    <div className="lv-bg" aria-hidden="true">
-      <i className="lv-spot a" />
-      <i className="lv-spot b" />
-      <i className="lv-dots" />
-      {Array.from({ length: 12 }, (_, i) => (
-        <span key={i} style={{ left: `${(i * 37 + 5) % 100}%`, color: TILES[i % 4].color, animationDelay: `${-i * 2.3}s`, animationDuration: `${18 + (i % 5) * 3}s` }}>
-          {i % 5 === 4 ? <b className="lv-qmark">?</b> : <Shape i={i % 4} size={30 + (i % 3) * 22} />}
-        </span>
-      ))}
-    </div>
   );
 }
 
@@ -542,10 +525,7 @@ function QuestionView({ v, left }: { v: LiveHostView; left: number }) {
           return (
             <div key={o.choice} className={`lv-tile ${reveal ? (ok ? "ok" : "no") : ""}`} style={tileVars(t, i)}>
               {reveal && <span className="lv-fill" style={{ transform: `scaleX(${c / votes})` }} aria-hidden="true" />}
-              <span className="lv-badge">
-                <Shape i={t} size={40} />
-                <em>{TILES[t].letter}</em>
-              </span>
+              <span className="lv-badge">{TILES[t].letter}</span>
               <span className="tx">{o.label}</span>
               {reveal && <span className="lv-votes num" aria-label={`${c} votes`}>{c}</span>}
               {reveal && ok && (
@@ -573,7 +553,9 @@ function Board({ v }: { v: LiveHostView }) {
     prevRanks.set(s.id, seen);
   }
   const from = prev.current.from;
+  const [all, setAll] = useState(false);
   const top = v.players.slice(0, 5);
+  const rest = v.players.slice(5);
   const lead = Math.max(1, top[0]?.score || 1);
   const hot = v.players.filter((p) => p.streak >= 3).sort((a, b) => b.streak - a.streak)[0];
   const medal = ["gold", "silver", "bronze"];
@@ -582,7 +564,7 @@ function Board({ v }: { v: LiveHostView }) {
       <h1 className="lv-h1">
         The <span>race</span> is on
       </h1>
-      <ol className="lv-rows">
+      {!all && <ol className="lv-rows">
         {top.map((p, i) => {
           const was = from[p.id];
           const moveFrom = was == null ? 6 - i : Math.min(6, was) - i;
@@ -614,7 +596,27 @@ function Board({ v }: { v: LiveHostView }) {
             </li>
           );
         })}
-      </ol>
+      </ol>}
+      {rest.length > 0 && (
+        <div className="lv-more">
+          <button type="button" className="btn white small" aria-expanded={all} onClick={() => setAll((x) => !x)}>
+            {all ? "Show top 5" : `Show all ${v.players.length} players`}
+          </button>
+          {all && (
+            <ol className="lv-allrows">
+              {v.players.map((p, k) => (
+                <li key={p.id}>
+                  <span className="rk num">{k + 1}</span>
+                  <Chibi look={p.look} size={30} still />
+                  <span className="nm">{p.nick}</span>
+                  {p.lastPts > 0 && <span className="lv-delta sm num">+{fmtPts(p.lastPts)}</span>}
+                  <b className="num">{fmtPts(p.score)}</b>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
       {hot && (
         <p className="lv-hot">
           <Icon.fire /> {hot.nick} is on fire — {hot.streak} in a row!
@@ -666,6 +668,11 @@ function Podium({ v, pub, who }: { v: LiveHostView; pub: TenantPublic; who: stri
   return (
     <div className="lv-final">
       <h1 className="lv-h1">{step >= 3 ? <>Champion<span>s!</span></> : "And the winners are…"}</h1>
+      {ps.length > 3 && (
+        <button type="button" className="btn white small lv-seeall" onClick={() => document.getElementById("lv-results")?.scrollIntoView({ behavior: "smooth" })}>
+          See all {ps.length} results
+        </button>
+      )}
       <div className={`lv-podium ${step >= 3 ? "lit" : ""}`}>
         <i className="lv-beam l" aria-hidden="true" />
         <i className="lv-beam r" aria-hidden="true" />
@@ -698,7 +705,7 @@ function Podium({ v, pub, who }: { v: LiveHostView; pub: TenantPublic; who: stri
           );
         })}
       </div>
-      <section className="lv-results">
+      <section className="lv-results" id="lv-results">
         <div className="lv-results-h">
           <h2>Full results · {ps.length} players</h2>
           <button type="button" className="btn white small" onClick={exportCsv} disabled={!ps.length}>
@@ -729,7 +736,7 @@ function Podium({ v, pub, who }: { v: LiveHostView; pub: TenantPublic; who: stri
                     </span>
                   </td>
                   <td className="r num">{race ? `${p.correct || 0}/${total}` : fmtPts(p.score)}</td>
-                  <td className="r num">{race ? `${fmtRaceTime(p.ms || 0)}${p.finished ? "" : " · didn't finish"}` : p.streak ? `🔥 ${p.streak}` : "–"}</td>
+                  <td className="r num">{race ? `${fmtRaceTime(p.ms || 0)}${p.finished ? "" : " · didn't finish"}` : p.streak ? `${p.streak} in a row` : "–"}</td>
                 </tr>
               ))}
               {!ps.length && (
