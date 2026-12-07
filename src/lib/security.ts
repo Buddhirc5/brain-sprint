@@ -99,11 +99,37 @@ export function csvCell(v: unknown): string {
 export const toCSV = (rows: unknown[][]) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
 
 /* ---------- activity watch: idle timer ---------- */
+/* Activity is shared across this browser's tabs (localStorage), so an admin hosting a live game in
+   another tab isn't signed out by the admin portal sitting idle behind it. */
+const ACTIVE_KEY = "aa.lastActive";
+const markActive = () => {
+  try {
+    localStorage.setItem(ACTIVE_KEY, String(Date.now()));
+  } catch {
+    /* storage blocked: this tab's own activity still counts */
+  }
+};
+const lastActive = () => {
+  try {
+    return Number(localStorage.getItem(ACTIVE_KEY) || 0);
+  } catch {
+    return 0;
+  }
+};
+
 export function onIdle(ms: number, fire: () => void): () => void {
-  let t = window.setTimeout(fire, ms);
+  let mine = Date.now();
+  let t = 0;
+  const check = () => {
+    const quiet = Date.now() - Math.max(mine, lastActive());
+    if (quiet >= ms) fire();
+    else t = window.setTimeout(check, ms - quiet + 500);
+  };
+  t = window.setTimeout(check, ms);
+  let lastMark = 0;
   const reset = () => {
-    clearTimeout(t);
-    t = window.setTimeout(fire, ms);
+    mine = Date.now();
+    if (mine - lastMark > 5000) (lastMark = mine), markActive(); // throttle storage writes
   };
   const evs = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
   evs.forEach((e) => window.addEventListener(e, reset, { passive: true }));
@@ -111,4 +137,11 @@ export function onIdle(ms: number, fire: () => void): () => void {
     clearTimeout(t);
     evs.forEach((e) => window.removeEventListener(e, reset));
   };
+}
+
+/** Screens left running hands-free (live host, poll presenter) count as activity while they're open. */
+export function keepAlive(): () => void {
+  markActive();
+  const t = window.setInterval(markActive, 30_000);
+  return () => clearInterval(t);
 }

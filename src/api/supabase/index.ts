@@ -478,7 +478,7 @@ class SupabaseApi implements Api {
   async liveDelete(sessionId: string) {
     await this.rpc<void>("live_delete", { p_sid: sessionId });
   }
-  async liveControl(sessionId: string, action: "start" | "reveal" | "board" | "next" | "end" | "kick", arg?: string) {
+  async liveControl(sessionId: string, action: "start" | "reveal" | "board" | "next" | "end" | "kick" | "reopen", arg?: string) {
     await this.rpc<void>("live_control", { p_sid: sessionId, p_action: action, p_arg: arg ?? null });
   }
   watchLiveHost(sessionId: string, cb: (v: LiveHostView) => void): Unsub {

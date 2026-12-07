@@ -1184,7 +1184,7 @@ class DemoApi implements Api {
         lp.lastOk = false;
       }
   }
-  async liveControl(sid: string, action: "start" | "reveal" | "board" | "next" | "end" | "kick", arg?: string) {
+  async liveControl(sid: string, action: "start" | "reveal" | "board" | "next" | "end" | "kick" | "reopen", arg?: string) {
     store.tx((db) => {
       const s = db.live[sid];
       if (!s) throw err("not_found", "Game not found.");
@@ -1199,6 +1199,7 @@ class DemoApi implements Api {
         s.qSeconds = Math.max(5, Math.min(120, q.seconds || LIVE.defaultSeconds));
         s.question = pub;
         s.reveal = undefined;
+        for (const lp of Object.values(db.lp[sid] || {})) lp.qStreak = lp.streak; // to undo a skip
       };
       if (action === "start") {
         if (s.state !== "lobby") return;
@@ -1239,6 +1240,24 @@ class DemoApi implements Api {
         this.logT(db, s.tenantId, { action: "Live game ended", target: s.title, detail: `${Object.keys(db.lp[sid] || {}).length} players` });
       } else if (action === "kick" && arg) {
         delete db.lp[sid][arg];
+      } else if (action === "reopen") {
+        // undo a skip: take back this question's answers and points, restore streaks, run it again
+        if (s.race || (s.state !== "reveal" && s.state !== "board")) return;
+        const qi = s.qIndex;
+        for (const a of db.la[sid].filter((x) => x.qIndex === qi)) {
+          const lp = db.lp[sid][a.livePlayerId];
+          if (lp) lp.score = Math.max(0, lp.score - a.pts);
+        }
+        db.la[sid] = db.la[sid].filter((x) => x.qIndex !== qi);
+        for (const lp of Object.values(db.lp[sid] || {})) {
+          lp.streak = lp.qStreak ?? lp.streak;
+          lp.answeredQ = undefined;
+          lp.lastPts = undefined;
+          lp.lastOk = undefined;
+        }
+        s.lastRevealQ = qi > 0 ? qi - 1 : undefined;
+        open(qi);
+        this.logT(db, s.tenantId, { action: "Live question restarted", target: s.title, detail: `Question ${qi + 1}` });
       }
     });
   }

@@ -12,6 +12,7 @@ import { useTenantPub } from "../pages/useTenantPub";
 import type { Poll, PollResponse, Role, TenantPublic } from "../types";
 import { Ico, Results, SlideImage, TYPE_META, TypeIcon, fmtCode, stageVars, useResults } from "./shared";
 import { isContentSlide } from "../api/engine";
+import { keepAlive } from "../lib/security";
 import { useStageMode } from "../app/stageTheme";
 
 const RANK: Record<Role, number> = { viewer: 0, host: 1, editor: 2, admin: 3, owner: 4 };
@@ -19,6 +20,7 @@ const RANK: Record<Role, number> = { viewer: 0, host: 1, editor: 2, admin: 3, ow
 export function Presenter({ slug, pollId }: { slug: string; pollId: string }) {
   const { api, user } = useApi();
   const { pub, error } = useTenantPub(slug, "Present");
+  useEffect(() => keepAlive(), []); // presenting counts as activity, so the admin tab doesn't sign out
   const [allowed, setAllowed] = useState<boolean | undefined>(undefined);
 
   useEffect(() => {
