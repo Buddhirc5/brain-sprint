@@ -504,3 +504,87 @@ kbd { font: 700 11px/1 var(--body); border: 1.5px solid currentColor; border-rad
   .rb-runner .rb-body, .rb-dot, .rb-call, .rb-count-big { animation: none !important; }
 }
 .lv-redo { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 10px; }
+
+/* =====================================================================
+   CLEAN STAGE — calm, card-based look (overrides the game-show styling above):
+   plain light background, white cards with soft shadows, letter chips instead of
+   coloured shape tiles, no rotations, no floating or shaking animations.
+   ===================================================================== */
+.lv-host.light { background: #F5F6F8; }
+.lv-host.light .lv-bg { display: none; }
+.lv-host.light .lv-brand { font-family: var(--body); font-weight: 900; text-transform: none; font-size: 1.15em; letter-spacing: 0; }
+.lv-host.light .lv-qcount { background: #fff; box-shadow: 0 1px 2px rgba(16,24,40,.08), inset 0 0 0 1px #E4E7EC; }
+.lv-host.light .lv-pinpill { box-shadow: inset 0 0 0 1px #E4E7EC; }
+.lv-host.light .lv-ib { box-shadow: inset 0 0 0 1px #E4E7EC; }
+.lv-host.light .lv-h1 { font-family: var(--body); font-weight: 900; text-transform: none; font-size: clamp(30px, 3.4vw, 64px); letter-spacing: -.01em; }
+.lv-host.light .lv-h1 span, .lv-host.light .lv-final .lv-h1 span { color: var(--lime-deep); text-shadow: none; }
+
+/* cards: one soft style everywhere */
+.lv-host.light .lv-qcard, .lv-host.light .lv-explain, .lv-host.light .lv-row, .lv-host.light .lv-results,
+.lv-host.light .lv-answered, .lv-host.light .lv-joinbox, .lv-host.light .lv-ticket, .lv-host.light .lv-person, .lv-host.light .lv-qimg {
+  background: #fff; transform: none; border: 0; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 8px 24px -8px rgba(16,24,40,.12), inset 0 0 0 1px #E4E7EC;
+}
+.lv-host.light .lv-ticket::before, .lv-host.light .lv-ticket::after { display: none; }
+.lv-host.light .lv-pin { color: var(--ink) !important; text-shadow: none; font-family: var(--body); font-weight: 900; letter-spacing: .06em; }
+.lv-host.light .lv-person { animation: lv-popin .3s ease-out both; }
+.lv-host.light .lv-qcard { animation: lv-rise .35s ease-out both; }
+.lv-host.light .hurry .lv-qcard, .lv-host.light .hurry .lv-watch { animation: none; }
+.lv-host.light .lv-qtag { transform: translate(-50%, 0); background: var(--lime-soft, #EEF6D5); color: var(--ink); border-radius: 0 0 10px 10px; }
+
+/* timer */
+.lv-host.light .lv-watch-cap { display: none; }
+.lv-host.light .lv-watch .face { fill: #fff; stroke: #E4E7EC; stroke-width: 8; filter: drop-shadow(0 6px 14px rgba(16,24,40,.12)); }
+.lv-host.light .lv-watch .ticks { display: none; }
+.lv-host.light .lv-watch b { font-family: var(--body); font-weight: 900; animation: none; }
+.lv-host.light .lv-answered b, .lv-host.light .lv-meter b { font-family: var(--body); font-weight: 900; }
+.lv-host.light .lv-meter { box-shadow: 0 8px 24px -8px rgba(16,24,40,.18); }
+
+/* answers: white cards with a coloured letter chip */
+.lv-host.light .lv-tile {
+  background: #fff; color: var(--ink); border: 0; transform: none; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 8px 24px -10px rgba(16,24,40,.14), inset 0 0 0 2px #E4E7EC;
+  font-size: clamp(18px, 1.6vw, 34px); animation: lv-rise .35s ease-out both; animation-delay: calc(var(--i) * 60ms);
+}
+.lv-badge { display: grid; place-items: center; font: 900 clamp(20px, 1.8vw, 36px)/1 var(--body); }
+.lv-host.light .lv-badge { background: var(--c); color: var(--t); border-radius: 14px; box-shadow: none; width: clamp(44px, 3.6vw, 72px); }
+.lv-host.light .lv-fill { background: color-mix(in srgb, var(--c) 16%, transparent); }
+.lv-host.light .lv-votes { background: #F2F4F7; color: var(--ink); font-family: var(--body); font-weight: 900; }
+.lv-host.light .lv-stamp { transform: translateY(-50%); background: var(--good, #17B26A); color: #fff; border: 0; box-shadow: none; font-family: var(--body); font-weight: 900; text-transform: none; animation: lv-popin .3s .2s both; }
+.lv-host.light .revealed .lv-tile.no { opacity: .45; filter: none; transform: none; }
+.lv-host.light .revealed .lv-tile.ok { transform: none; box-shadow: inset 0 0 0 3px var(--good, #17B26A), 0 10px 28px -10px rgba(23,178,106,.45); }
+.lv-host.light .revealed .lv-tile.ok::after { display: none; }
+
+/* scoreboard */
+.lv-host.light .lv-row { animation: lv-slide .7s cubic-bezier(.2,.9,.3,1) both; }
+.lv-host.light .lv-row.first { background: #fff; box-shadow: inset 0 0 0 3px var(--lime-deep), 0 10px 28px -12px rgba(16,24,40,.2); }
+.lv-host.light .lv-row .rk { font-family: var(--body); font-weight: 900; border: 0; }
+.lv-host.light .lv-row .sc { font-family: var(--body); font-weight: 900; }
+.lv-host.light .lv-track { border: 0; background: #F2F4F7; }
+.lv-host.light .lv-delta { transform: none; background: var(--lime-soft, #EEF6D5); }
+.lv-host.light .lv-hot { animation: none; }
+.lv-more { display: grid; justify-items: center; gap: 10px; }
+.lv-more .btn.white { box-shadow: inset 0 0 0 1px #D0D5DD; }
+.lv-allrows { list-style: none; margin: 0; padding: 6px; width: 100%; max-height: 62vh; overflow: auto; background: #fff; border-radius: 18px; box-shadow: inset 0 0 0 1px #E4E7EC; display: grid; gap: 2px; }
+.lv-allrows li { display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-radius: 10px; font-weight: 800; color: var(--ink); }
+.lv-allrows li:nth-child(odd) { background: #F9FAFB; }
+.lv-allrows .rk { width: 2.2em; text-align: center; color: var(--muted); }
+.lv-allrows .chibi { border-radius: 50%; }
+.lv-allrows .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-delta.sm { font-size: .75em; animation: none; }
+
+/* podium */
+.lv-host.light .lv-beam { display: none; }
+.lv-host.light .lv-crown { animation: none; }
+.lv-host.light .lv-block { border: 0; box-shadow: inset 0 0 0 1px rgba(16,24,40,.08); font-family: var(--body); font-weight: 900; }
+.lv-seeall { justify-self: center; box-shadow: inset 0 0 0 1px #D0D5DD; }
+.lv-host.light .lv-table { max-height: none; }
+
+/* player phone: calm pads, character picker */
+.lv-player .lv-pad { transform: none; }
+.lv-mypick { display: grid; place-items: center; font: 900 56px/1 var(--body); }
+.lv-looks { display: grid; gap: 8px; width: 100%; justify-items: center; }
+.lv-lookgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; width: 100%; max-height: 230px; overflow: auto; padding: 4px; }
+.lv-look { border-radius: 16px; background: #fff; padding: 4px; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--line); transition: box-shadow .15s, transform .15s; }
+.lv-look.on { box-shadow: inset 0 0 0 3px var(--ink); background: var(--lime-soft, #EEF6D5); }
+.lv-look .chibi { border-radius: 50%; }
+.lv-player .lv-badge { background: #fff; color: var(--c); border-radius: 12px; box-shadow: none; }
+.lv-mypick { width: 110px; height: 110px; border-radius: 28px; background: var(--c); color: var(--t); }
