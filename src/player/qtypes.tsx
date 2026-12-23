@@ -340,9 +340,9 @@ export function BucketQ({ q, rv, busy, canon, choice, onSubmit }: QTypeProps) {
      ending   a rank stamp (S / A / B), stars, the lesson, and a replay of every page with the better reply
    ===================================================================== */
 export const ENDINGS: [string, string, string][] = [
-  ["🏆", "Star employee", "Every call was the best one. That's exactly how it's done."],
-  ["🙂", "Good save", "You got there — a couple of choices could have been even better."],
-  ["📘", "Lesson learned", "A tough one. See below what would have worked better."],
+  ["trophy", "Star employee", "Every call was the best one. That's exactly how it's done."],
+  ["smile", "Good save", "You got there — a couple of choices could have been even better."],
+  ["book", "Lesson learned", "A tough one. See below what would have worked better."],
 ];
 /** 0 best · 1 good · 2 learn, from the share of best replies. */
 export const endingOf = (f: number) => (f >= 1 ? 0 : f >= 0.5 ? 1 : 2);

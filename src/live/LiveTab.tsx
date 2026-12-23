@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useApp } from "../app/ctx";
 import { useAdmin } from "../admin/Admin";
 import { absUrl, href, nav } from "../app/router";
-import { Modal, Seg } from "../components/ui";
+import { Icon, Modal, Seg } from "../components/ui";
 import { fmtDT } from "../lib/util";
 import type { Game, LiveSession } from "../types";
 import "../styles/live.css";
@@ -47,7 +47,7 @@ export function LiveTab() {
         {can("editor") && (
           <>
             <button type="button" className="btn lime small" onClick={() => setPacks(true)}>
-              ✨ Starter library
+              <Icon.spark /> Starter library
             </button>
             <button type="button" className="btn primary small" onClick={() => setTab("edit", "new:live")}>
               + Create a live quiz

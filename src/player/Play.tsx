@@ -133,9 +133,17 @@ export function Play({ gid }: { gid: string }) {
   }, [g, me, api, tid, gid, go, show, finish]);
 
   /* clock */
+  const ticking = phase === "q" || phase === "sending";
   useEffect(() => {
+    if (!ticking) return; // nothing counts down while an answer is being explained
     const t = setInterval(() => setNow(Date.now()), 200);
     return () => clearInterval(t);
+  }, [ticking]);
+  // the phone's Back button asks before leaving, like our own
+  useEffect(() => {
+    const f = () => setQuit(true);
+    window.addEventListener("aa:leave", f);
+    return () => window.removeEventListener("aa:leave", f);
   }, []);
 
   /* leaving the tab mid-question is counted (never blocked) */
@@ -431,7 +439,7 @@ export function RightAnswer({ q, right, ok, choice }: { q?: Question; right: str
     const e = endingOf(partialScore("story", right, choice ?? null) ?? 0);
     return (
       <p className="ans">
-        Ending: <b>{ENDINGS[e][0]} {ENDINGS[e][1]}</b> — see the replay above.
+        Ending: <b>{ENDINGS[e][1]}</b> — see the replay above.
       </p>
     );
   }

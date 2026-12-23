@@ -13,6 +13,16 @@ const urls = import.meta.glob("../assets/art/**/*.webp", { eager: true, query: "
 const URL_OF: Record<string, string> = {};
 for (const [k, v] of Object.entries(urls)) URL_OF[k.replace("../assets/art/", "").replace(/\.webp$/, "")] = v;
 
+/** The small copy (assets/art/thumbs, made by scripts/gen-thumbs.sh) of a full-size image, when there is one. */
+const small = (src: string): string => THUMB_OF[src] || src;
+const THUMB_OF: Record<string, string> = {};
+for (const k of Object.keys(URL_OF))
+  if (k.startsWith("thumbs/")) {
+    const n = k.slice(7);
+    const full = URL_OF[`chars/${n}`] || URL_OF[`items/${n}`];
+    if (full) THUMB_OF[full] = URL_OF[k];
+  }
+
 export const artUrl = (key: string): string | undefined => URL_OF[key];
 export const hasArt = (key: string) => !!URL_OF[key];
 export const PAINTED_LOOKS = 18;
@@ -166,6 +176,8 @@ export function PaintedChibi({
   const vb = variant === "bust" ? "14 12 92 92" : "0 0 120 162";
   const w = size ?? (variant === "bust" ? 48 : 120);
   const h = variant === "bust" ? w : Math.round((w * 162) / 120);
+  // avatars in lists and pickers: a fifth of the download, and nothing to see at this size
+  const tiny = variant === "bust" ? w <= 66 : h <= 130;
   return (
     <svg
       viewBox={vb}
@@ -190,7 +202,7 @@ export function PaintedChibi({
             {parts.map((p, k) => (
               <image
                 key={k}
-                href={p.src}
+                href={tiny ? small(p.src) : p.src}
                 x={p.x}
                 y={p.y}
                 width={p.w}

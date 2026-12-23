@@ -506,6 +506,10 @@ class DemoApi implements Api {
   }
 
   /* ================= players ================= */
+  async myPlayerId(tid: string) {
+    const p = this.me(store.read(), tid);
+    return p && !p.locked ? p.uid : null;
+  }
   async myPlayer(tid: string) {
     const db = store.read();
     const p = this.me(db, tid);
@@ -1714,7 +1718,7 @@ class DemoApi implements Api {
         return p && !p.locked && (unit ? p.unit === unit : x.uid === g.winner);
       });
       const product = this.tenant(db, tid).branding.productName || "Ant Arena";
-      const title = unit ? `${unit} won! 🏆` : "You won! 🏆";
+      const title = unit ? `${unit} won!` : "You won!";
       const body = `${g.label} · ${g.period}. Open ${product} to see and share your award card.`;
       const now = Date.now();
       P.sends[tid] = [{ id, at: now, actor: this.actor(db), title, body, unit, sent: devices.length, failed: 0, auto: true }, ...sends].slice(0, 100);

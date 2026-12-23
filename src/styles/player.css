@@ -17,7 +17,7 @@
 .mega { font-family: var(--display); font-weight: 400; font-size: clamp(64px, 21vw, 104px); line-height: .86; color: var(--orange-text); letter-spacing: -.01em; text-transform: uppercase; }
 .mega .ink { color: var(--ink); }
 .hero-sub { font-weight: 600; max-width: 30ch; }
-.hero .scribble { position: absolute; right: 20px; top: 70px; font-family: var(--hand); font-size: 30px; transform: rotate(-8deg); color: var(--ink); }
+.hero .scribble { justify-self: end; margin: -2px 2px -6px; font-family: var(--hand); font-size: 28px; line-height: 1; transform: rotate(-5deg); color: var(--ink); }
 .lineup { display: flex; justify-content: center; align-items: flex-end; margin-top: 6px; margin-inline: -10px; }
 .lineup > * { margin-inline: -14px; }
 .lineup > :nth-child(2) { z-index: 2; }
@@ -375,6 +375,8 @@
 .pod-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 100%; }
 .pod-stats > span { font-size: 11px; font-weight: 800; line-height: 1; padding: 4px 7px; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); white-space: nowrap; }
 .pod-stats b { font-weight: 900; }
+.pod-stats svg { width: 11px; height: 11px; vertical-align: -1.5px; stroke-width: 2.6; }
+.lb-row { content-visibility: auto; contain-intrinsic-size: auto 68px; }
 .pod.p1 .pod-stats > span:first-child { background: var(--lime); box-shadow: none; }
 
 /* pets & rides (components/Companions.tsx) */
@@ -428,7 +430,7 @@
 .aw-tile.mine { outline: 3px solid var(--orange); outline-offset: 2px; }
 .aw-tile .aw-kind { font-family: var(--display); font-size: 17px; text-transform: uppercase; letter-spacing: .02em; }
 .aw-tile .aw-fig { height: 74px; display: grid; place-items: center; }
-.aw-tile .aw-cup { font-size: 46px; }
+.aw-tile .aw-cup svg { width: 46px; height: 46px; }
 .aw-tile b { font-size: 14px; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .aw-tile small { font-size: 11px; font-weight: 700; opacity: .7; }
 .aw-tile .aw-you { position: absolute; top: -8px; right: -6px; background: var(--orange); color: #fff; font-weight: 900; font-size: 11px; padding: 3px 8px; border-radius: 999px; }
@@ -584,3 +586,9 @@
 .pf-tile .mini-go { color: #7C5CFF; }
 .pf-cta .btn { background: #7C5CFF; color: #fff; box-shadow: 0 4px 0 #5a3fd6; }
 .pf-cta-icons span { width: 28px; height: 28px; }
+
+/* light headers for the guide and the certifications page */
+.g-hero, .certs-hero { background: var(--lime-soft); color: var(--ink); }
+.g-hero h1, .certs-hero h1, .certs-hero h2 { color: var(--ink); }
+.g-hero p, .certs-hero p { color: var(--ink-2); }
+.g-hero .toc a { background: var(--card); box-shadow: var(--shadow); }

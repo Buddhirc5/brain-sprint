@@ -250,6 +250,14 @@ class SupabaseApi implements Api {
 
   /* ================= tenants ================= */
   async tenantBySlug(slug: string) {
+    // the inline script in index.html may have asked for this already, before any of our code had downloaded
+    const w = window as Window & { __aaPub?: { slug: string; p: Promise<TenantPublic | null> } };
+    const early = w.__aaPub;
+    if (early?.slug === slug) {
+      delete w.__aaPub;
+      const p = await early.p;
+      if (p?.id) return p;
+    }
     return (await this.rpc<TenantPublic | null>("tenant_public", { p_slug: slug })) ?? null;
   }
   async access(tenantId: string): Promise<Access> {
@@ -266,12 +274,45 @@ class SupabaseApi implements Api {
   }
 
   /* ================= tenant data ================= */
+  /** The company's data, unless it's still the revision this screen has (then null). */
+  private async snapshot(tenantId: string, rev: string | null): Promise<{ rev: string | null; data: TenantData | null }> {
+    if (this.oldServer) return { rev: null, data: await this.rpc<TenantData>("tenant_snapshot", { p_tid: tenantId }) };
+    try {
+      const r = await this.rpc<{ rev: string; same?: boolean; data?: TenantData }>("tenant_snapshot_since", { p_tid: tenantId, p_rev: rev });
+      return { rev: r.rev, data: r.same ? null : r.data ?? null };
+    } catch (e) {
+      // a database without migration 0028 yet: always read the whole thing
+      if (!(e instanceof ApiError) || e.code !== "not_found" || !/fully set up/.test(e.message)) throw e;
+      this.oldServer = true;
+      return this.snapshot(tenantId, null);
+    }
+  }
+  private oldServer = false;
+  private warm: { tid: string; uid: string; at: number; p: Promise<{ rev: string | null; data: TenantData | null } | null> } | null = null;
+  warmTenant(tenantId: string) {
+    const uid = this.session?.user.id;
+    if (!uid) return;
+    this.warm = { tid: tenantId, uid, at: Date.now(), p: this.snapshot(tenantId, null).catch(() => null) };
+  }
+  /** The early read, if it's fresh, for this sign-in, and has players in it (it was allowed to see them). */
+  private async takeWarm(tenantId: string) {
+    const w = this.warm;
+    this.warm = null;
+    if (!w || w.tid !== tenantId || w.uid !== this.session?.user.id || Date.now() - w.at > 15_000) return null;
+    const r = await w.p;
+    return r?.data && Object.keys(r.data.players).length ? r : null;
+  }
   watchTenant(tenantId: string, cb: (d: TenantData) => void, onErr?: (e: ApiError) => void): Unsub {
     const f = `tenant_id=eq.${tenantId}`;
+    let rev: string | null = null;
     const w = watch<TenantData>({
       sb: this.sb,
       name: "tenant",
-      fetch: () => this.rpc<TenantData>("tenant_snapshot", { p_tid: tenantId }),
+      fetch: async () => {
+        const r = (rev === null && (await this.takeWarm(tenantId))) || (await this.snapshot(tenantId, rev));
+        rev = r.rev;
+        return r.data; // null = nothing new: the screen keeps what it has, without re-drawing
+      },
       cb,
       onErr,
       // admins stream changes; players poll (Realtime connections are limited on the free tier)
@@ -306,6 +347,10 @@ class SupabaseApi implements Api {
   async myPlayer(tenantId: string) {
     if (!this.session) return null;
     return (await this.rpc<Player | null>("my_player", { p_tid: tenantId })) ?? null;
+  }
+  async myPlayerId(tenantId: string) {
+    if (!this.session) return null;
+    return (await this.rpc<string | null>("my_player_id", { tid: tenantId })) ?? null;
   }
   async playerLookup(tenantId: string, empId: string) {
     return (await this.rpc<LookupCard | null>("player_lookup", { p_tid: tenantId, p_emp_id: empId })) ?? null;

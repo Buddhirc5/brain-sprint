@@ -156,6 +156,10 @@ export interface Api {
 
   /* ---- player identity ---- */
   myPlayer(tenantId: string): Promise<Player | null>; // null = not linked, or signed in elsewhere
+  /** Just the id of my player card: the cheap way to check I'm still signed in on this device. */
+  myPlayerId(tenantId: string): Promise<string | null>;
+  /** Start loading a company's data early; the next watchTenant uses it. Optional: a speed-up, never needed. */
+  warmTenant?(tenantId: string): void;
   playerLookup(tenantId: string, empId: string): Promise<LookupCard | null>;
   playerClaim(tenantId: string, empId: string, device: string): Promise<Player>;
   /** Present the private invite key; true = accepted (this sign-in may now look up, claim and register). Rate limited. */

@@ -283,9 +283,11 @@
 .sc-cta:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--lime-deep); }
 .sc-cta b { display: block; font-family: var(--display); font-size: 22px; text-transform: uppercase; color: var(--lime); line-height: 1; }
 .sc-cta small { display: block; margin-top: 3px; font-size: 13px; font-weight: 700; opacity: .85; }
+.sc-ic svg { width: 24px; height: 24px; }
+.sc-ribbon svg, .sc-flawless svg { width: 16px; height: 16px; vertical-align: -3px; }
 .sc-ic { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--lime); font-size: 24px; animation: sc-pulse 1.8s ease-in-out infinite; }
 .sc-go { font-size: 22px; font-weight: 900; color: var(--lime); }
-@keyframes sc-pulse { 50% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(200,240,60,.25); } }
+@keyframes sc-pulse { 50% { transform: scale(1.08); } }
 .sc-flawless { text-align: center; font-weight: 800; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .sc-ic { animation: none; } }
 

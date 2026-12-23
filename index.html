@@ -3,7 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <script>var h=location.hash,p=location.pathname;if((/^#\/./.test(h)&&!/^#\/(features|how-it-works|use-cases|security|faq)\/?$/i.test(h))||(p.length>1&&!/^\/(index|features|how-it-works|use-cases|security|faq)(\.html)?\/?$/i.test(p)))document.documentElement.className+=" deep"</script>
+    <meta name="aa-boot" content="" />
+    <script>
+      /* Before anything downloads: is this the landing page, or the app (a #/ link or a path like /t/acme)?
+         App: fetch the page's code, and the company's public profile, right now instead of one after another.
+         Landing page: fetch its hero picture first. "aa-boot" is filled in by scripts/prerender.mjs. */
+      (function (d, l) {
+        var h = l.hash, p = l.pathname, s = "(features|how-it-works|use-cases|security|faq)", ls = {};
+        var deep = (/^#\/./.test(h) && !new RegExp("^#\\/" + s + "\\/?$", "i").test(h)) || (p.length > 1 && !new RegExp("^\\/(index|" + s + ")(\\.html)?\\/?$", "i").test(p));
+        var add = function (rel, href, as, set) {
+          var e = d.createElement("link");
+          e.rel = rel;
+          if (as) e.as = as;
+          if (rel === "modulepreload") e.crossOrigin = "";
+          if (set) { e.setAttribute("imagesrcset", set[0]); e.setAttribute("imagesizes", set[1]); e.setAttribute("fetchpriority", "high"); }
+          e.href = href;
+          d.head.appendChild(e);
+        };
+        var b;
+        try { b = JSON.parse(d.querySelector('meta[name="aa-boot"]').content); ls = localStorage; } catch (e) { b = b || null; }
+        if (!deep) { if (b && b.hero && p.length < 2) add("preload", b.hero[0], "image", b.hero.slice(1)); return; }
+        d.documentElement.className += " deep";
+        if (!b) return;
+        var a = (h.length > 2 ? h.slice(2) : p.slice(1)).split("?")[0].split("/"), t = a[0] === "t", k = t ? (a[2] && a[2] !== "k" ? a[2] : "t") : a[0], live = b.u && ls["bsx.sandbox"] !== "1";
+        if (a[0] === "app" && ls["aa.lastTenant"]) { t = true; k = "t"; a = ["t", ls["aa.lastTenant"]]; }
+        (b.c[k] || []).concat(live ? b.c["*"] : []).forEach(function (f) { /\.css$/.test(f) ? add("preload", f, "style") : add("modulepreload", f); });
+        if (t && live && a[1] && !ls["aa.pub." + a[1].toLowerCase()] && window.fetch)
+          window.__aaPub = { slug: a[1].toLowerCase(), p: fetch(b.u + "/rest/v1/rpc/tenant_public", { method: "POST", headers: { apikey: b.k, "Content-Type": "application/json" }, body: JSON.stringify({ p_slug: a[1] }) }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) };
+      })(document, location);
+    </script>
     <title>Ant Arena — Gamified employee training &amp; quiz games</title>
     <meta name="description" content="White-label gamified training: 2-minute daily quizzes, live quiz games, polls and certification your team actually plays — with knowledge-gap analytics." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -32,6 +60,14 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      /* The landing page's pictures wait for this line, so app links (which never show them) don't download them. */
+      if (!/ deep/.test(document.documentElement.className))
+        document.querySelectorAll("[data-later]").forEach(function (e) {
+          e.getAttribute("data-later").split("|").forEach(function (n) { e.setAttribute(n, e.getAttribute("data-l-" + n)); e.removeAttribute("data-l-" + n); });
+          e.removeAttribute("data-later");
+        });
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

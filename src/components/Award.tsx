@@ -1,5 +1,6 @@
 /* Hall of Fame award: a small card in lists, and a full view with the shareable image.
    Only the winner (or, for a team win, its members) and admins can download or share the image. */
+import { Icon } from "./ui";
 import { useEffect, useState } from "react";
 import type { Branding, Gift, Player } from "../types";
 import { Modal, confetti } from "./ui";
@@ -27,7 +28,7 @@ export function AwardTile({ g, who, mine, onOpen }: { g: Gift; who: AwardWho; mi
     <button type="button" className={`aw-tile k-${g.kind}${mine ? " mine" : ""}`} onClick={onOpen} aria-label={`${shortTitle(g)}: ${who.name}, ${g.period}`}>
       <span className="aw-kind">{shortTitle(g)}</span>
       <span className="aw-fig" aria-hidden="true">
-        {who.player ? <Chibi look={who.player.look} equipped={who.player.equipped} variant="bust" size={74} mood="happy" still /> : <span className="aw-cup">🏆</span>}
+        {who.player ? <Chibi look={who.player.look} equipped={who.player.equipped} variant="bust" size={74} mood="happy" still /> : <span className="aw-cup"><Icon.trophy /></span>}
       </span>
       <b>{who.name}</b>
       <small>{g.period}</small>
@@ -69,7 +70,7 @@ export function AwardModal({ g, who, company, branding, canSave, celebrate, onCl
   return (
     <Modal label={`${shortTitle(g)}: ${who.name}`} onClose={onClose} className="aw-modal">
       <div className="stack">
-        {celebrate && <h3 className="aw-cheer">You won! 🏆</h3>}
+        {celebrate && <h3 className="aw-cheer">You won!</h3>}
         <div className="aw-img">{img ? <img src={img.url} alt={`Award card: ${shortTitle(g)}, ${who.name}, ${g.period}`} /> : <div className="aw-ph">{err || "Making your card…"}</div>}</div>
         {canSave ? (
           <div className="row aw-acts">

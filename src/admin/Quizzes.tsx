@@ -90,7 +90,7 @@ export function Quizzes() {
         <h1>Quizzes</h1>
         {can("editor") && (
           <button className="btn lime small" onClick={() => setPacks(true)}>
-            ✨ Starter library
+            <Icon.spark /> Starter library
           </button>
         )}
         <button className="btn primary" onClick={() => setPicker(true)}>

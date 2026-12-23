@@ -1,5 +1,5 @@
 /* Company admin portal shell: tabs (shown per role), exports, sign-out. */
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../app/ctx";
 import { useApi } from "../app/ApiCtx";
 import { Icon } from "../components/ui";
@@ -8,19 +8,25 @@ import { watermark } from "../lib/reports";
 import { nav } from "../app/router";
 import type { Role } from "../types";
 import { Dashboard } from "./Dashboard";
-import { Quizzes, Editor } from "./Quizzes";
-import { Users } from "./Users";
-import { ResultsAdmin } from "./ResultsAdmin";
-import { Rewards } from "./Rewards";
-import { Security } from "./Security";
-import { Settings } from "./Settings";
-import { Team } from "./Team";
-import { Brand } from "./Brand";
-import { Notify } from "./Notify";
 import { useLiveTenant } from "./common";
 import { applyBranding, setTitle } from "../app/theme";
-import { LiveTab } from "../live/LiveTab";
-import { PollsTab } from "../polls/PollsTab";
+import { lazyView, whenIdle } from "../app/lazyView";
+import { AdminSkeleton } from "../components/Skeleton";
+
+// The dashboard opens first; the other tabs load in the background, so switching to them is instant.
+const Quizzes = lazyView(() => import("./Quizzes").then((m) => m.Quizzes));
+const Editor = lazyView(() => import("./Quizzes").then((m) => m.Editor));
+const Users = lazyView(() => import("./Users").then((m) => m.Users));
+const ResultsAdmin = lazyView(() => import("./ResultsAdmin").then((m) => m.ResultsAdmin));
+const Rewards = lazyView(() => import("./Rewards").then((m) => m.Rewards));
+const Security = lazyView(() => import("./Security").then((m) => m.Security));
+const Settings = lazyView(() => import("./Settings").then((m) => m.Settings));
+const Team = lazyView(() => import("./Team").then((m) => m.Team));
+const Brand = lazyView(() => import("./Brand").then((m) => m.Brand));
+const Notify = lazyView(() => import("./Notify").then((m) => m.Notify));
+const LiveTab = lazyView(() => import("../live/LiveTab").then((m) => m.LiveTab));
+const PollsTab = lazyView(() => import("../polls/PollsTab").then((m) => m.PollsTab));
+const LATER = [Quizzes, Editor, Users, ResultsAdmin, LiveTab, PollsTab, Rewards, Settings, Security, Team, Brand, Notify];
 
 export type ATab = "dash" | "games" | "edit" | "live" | "polls" | "notify" | "users" | "results" | "rewards" | "security" | "team" | "brand" | "settings";
 
@@ -106,20 +112,30 @@ export function Admin({ tab: routeTab }: { tab?: string }) {
     [approve, api, user, tid, pub.name, d.cfg.exportMask],
   );
 
+  const ctx = useMemo(() => ({ tab, setTab, param, exportCSV }), [tab, setTab, param, exportCSV]);
+  const ready = d.loaded;
+  useEffect(() => (ready ? whenIdle(() => LATER.forEach((v) => void v.preload())) : undefined), [ready]);
+  // on a narrow screen the tabs scroll sideways: keep the open one in view
+  const tabs = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = tabs.current?.querySelector<HTMLElement>(".on");
+    if (el && tabs.current) tabs.current.scrollTo({ left: el.offsetLeft - tabs.current.clientWidth / 2 + el.clientWidth / 2, behavior: "smooth" });
+  }, [tab]);
+
   const cur: ATab = tab === "edit" ? "games" : tab;
   const allowed = tab === "edit" ? can("editor") : visible.some((t) => t.k === tab);
 
   return (
-    <AC.Provider value={{ tab, setTab, param, exportCSV }}>
+    <AC.Provider value={ctx}>
       <div className="adm">
         <nav className="adm-nav" aria-label="Admin">
           <div className="adm-brand">
             {branding.logo && <img src={branding.logo} alt="" className="adm-logo" />}
             <span className="adm-name">{branding.productName}</span>
           </div>
-          <div className="adm-tabs">
+          <div className="adm-tabs" ref={tabs}>
             {visible.map((t) => (
-              <button key={t.k} className={cur === t.k ? "on" : ""} onClick={() => setTab(t.k)}>
+              <button key={t.k} type="button" className={cur === t.k ? "on" : ""} aria-current={cur === t.k ? "page" : undefined} onClick={() => setTab(t.k)}>
                 {t.label}
               </button>
             ))}
@@ -139,11 +155,12 @@ export function Admin({ tab: routeTab }: { tab?: string }) {
           </button>
         </nav>
         {!d.loaded ? (
-          <div className="card">Loading {pub.name}…</div>
+          <AdminSkeleton />
         ) : !allowed ? (
           <div className="card">Your role ({role}) can't open this page.</div>
         ) : (
-          <>
+          <Suspense fallback={<AdminSkeleton />}>
+            <div className="adm-view" key={tab}>
             {tab === "dash" && <Dashboard />}
             {tab === "games" && <Quizzes />}
             {tab === "edit" && <Editor gid={param} />}
@@ -157,7 +174,8 @@ export function Admin({ tab: routeTab }: { tab?: string }) {
             {tab === "team" && <Team />}
             {tab === "brand" && <Brand />}
             {tab === "settings" && <Settings />}
-          </>
+            </div>
+          </Suspense>
         )}
       </div>
     </AC.Provider>

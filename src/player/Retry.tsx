@@ -65,7 +65,7 @@ export function Retry({ gid }: { gid: string }) {
       <div className="phone">
         <TopBar title="Second chance" back={back} />
         <section className="sc-hero">
-          <span className="sc-ribbon">🎯 Second chance</span>
+          <span className="sc-ribbon"><Icon.target /> Second chance</span>
           <h2>
             Fix {n === 1 ? "your miss" : `your ${n} misses`}
           </h2>
@@ -98,7 +98,7 @@ export function Retry({ gid }: { gid: string }) {
       <div className="phone">
         <TopBar title="Second chance" back={back} />
         <section className="sc-hero done">
-          <span className="sc-ribbon">🎯 Second chance</span>
+          <span className="sc-ribbon"><Icon.target /> Second chance</span>
           <h2>{got.fixed === n ? "All fixed!" : got.fixed ? "Nice comeback!" : "Lessons learned"}</h2>
           <p>
             You fixed <b>{got.fixed}</b> of {n} · <b>+{got.pts}</b> points added to this quiz.
@@ -138,7 +138,7 @@ export function Retry({ gid }: { gid: string }) {
         </span>
       </div>
       <div className="sc-bar">
-        <span className="sc-ribbon">🎯 Second chance</span>
+        <span className="sc-ribbon"><Icon.target /> Second chance</span>
         <span>No timer · up to +{RULES.retry}</span>
       </div>
 

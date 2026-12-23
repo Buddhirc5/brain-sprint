@@ -1,4 +1,5 @@
 /* Exam editor: who signs the certificate, and what the seal looks like — with a live preview. */
+import { Icon } from "../components/ui";
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { useApp } from "../app/ctx";
 import { CertFoot } from "../cert/CertFoot";
@@ -44,7 +45,7 @@ export function CertDesign({ cert, setCert }: { cert: CertSettings; setCert: (p:
           />
         ) : (
           <div className="row">
-            <button type="button" className="btn ghost tiny" onClick={() => setDrawing(true)}>✍️ Draw signature</button>
+            <button type="button" className="btn ghost tiny" onClick={() => setDrawing(true)}><Icon.pen /> Draw signature</button>
             <ImagePick label={cert.signImg ? "Replace with an image" : "Upload signature image"} maxDim={600} onPick={(signImg) => setCert({ signImg })} />
             {cert.signImg && <button type="button" className="link danger" onClick={() => setCert({ signImg: undefined })}>Remove signature</button>}
           </div>

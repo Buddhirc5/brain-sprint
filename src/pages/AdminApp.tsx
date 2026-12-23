@@ -7,7 +7,7 @@ import { useApi, errMsg } from "../app/ApiCtx";
 import { AdminSignIn, MfaGate, NewPasswordGate, SandboxSignInNote } from "../components/auth";
 import { Admin } from "../admin/Admin";
 import { Loading } from "../App";
-import { Gone } from "./TenantApp";
+import { Gone } from "../components/Gone";
 import { useTenantPub } from "./useTenantPub";
 import type { Role } from "../types";
 import { absUrl } from "../app/router";
@@ -25,16 +25,15 @@ export function AdminApp({ slug, tab }: { slug: string; tab?: string }) {
     if (!pub) return;
     if (!user || user.anonymous) return setGate({ s: "signin" });
     try {
-      await api.acceptInvites();
+      // ask everything at once; only someone who just accepted an invitation needs their role read again
+      const [joined, pw, first, m] = await Promise.all([api.acceptInvites(), api.passwordStatus(), api.access(pub.id), api.mfaState()]);
       // password reset by a super admin (or opened a reset email): authenticator first if they have one, then a new password
-      if ((await api.passwordStatus()).mustChange) {
-        const m = await api.mfaState();
+      if (pw.mustChange) {
         return setGate(m.enrolled && !m.verified ? { s: "mfa", enrolled: true } : { s: "newpw" });
       }
-      let a = await api.access(pub.id);
+      const a = !first.role && joined.length ? await api.access(pub.id) : first;
       if (!a.role) {
         // maybe MFA is required before the role counts
-        const m = await api.mfaState();
         if (pub.signIn.adminMfa && !m.verified) {
           const mine = await api.myTenants();
           if (mine.some((t) => t.tenantId === pub.id)) return setGate({ s: "mfa", enrolled: m.enrolled });
@@ -42,10 +41,8 @@ export function AdminApp({ slug, tab }: { slug: string; tab?: string }) {
         return setGate({ s: "denied", email: user.email });
       }
       // MFA also offered (not forced) to admins who enrolled
-      const m = await api.mfaState();
       if (m.enrolled && !m.verified && !a.isSuper) return setGate({ s: "mfa", enrolled: true });
-      a = await api.access(pub.id);
-      setGate(a.role ? { s: "ok", role: a.role, superUser: !!a.superUser } : { s: "denied", email: user.email });
+      setGate({ s: "ok", role: a.role, superUser: !!a.superUser });
     } catch (e) {
       toast(errMsg(e));
       setGate({ s: "denied", email: user.email });
