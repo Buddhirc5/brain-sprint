@@ -9,7 +9,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-4/5fbiE43pD5Ckg5ivCuBhtb+PTox0ljxYbDRUyprJM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'self' https://teams.microsoft.com https://*.teams.microsoft.com https://*.office.com; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'sha256-UZiv5YrdZ2XCaIAJawT5zflrdzYk5RXI7aVQILpPnpU=' 'sha256-Ir74AT3W1HopG2ixahnN/V01heMuWzPvP1kVWlENbyI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'self' https://teams.microsoft.com https://*.teams.microsoft.com https://*.office.com; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
         },
         {
           "key": "Strict-Transport-Security",

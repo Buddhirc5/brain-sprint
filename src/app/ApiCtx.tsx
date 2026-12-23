@@ -19,17 +19,12 @@ export const errMsg = (e: unknown) =>
 export function ApiProvider({ api: raw, children }: { api: Api; children: ReactNode }) {
   const api = useMemo(() => trackApi(raw), [raw]); // admin writes show the loader
   const [user, setUser] = useState<AuthUser | null>(api.user());
-  const [msg, setMsg] = useState("");
-  const t = useRef<number>();
+  const say = useRef<(m: string) => void>(() => undefined);
   useEffect(() => {
     setUser(api.user());
     return api.onAuth(setUser);
   }, [api]);
-  const toast = useCallback((m: string) => {
-    setMsg(m);
-    clearTimeout(t.current);
-    t.current = window.setTimeout(() => setMsg(""), 3600);
-  }, []);
+  const toast = useCallback((m: string) => say.current(m), []);
   const run = useCallback(
     async <T,>(fn: () => Promise<T>, ok?: string) => {
       try {
@@ -43,13 +38,34 @@ export function ApiProvider({ api: raw, children }: { api: Api; children: ReactN
     },
     [toast],
   );
+  const value = useMemo(() => ({ api, user, toast, run }), [api, user, toast, run]);
   return (
-    <C.Provider value={{ api, user, toast, run }}>
+    <C.Provider value={value}>
       {children}
       <Busy />
-      <div className={`toast ${msg ? "on" : ""}`} role="status" aria-live="polite">
-        {msg}
-      </div>
+      <Toast say={say} />
     </C.Provider>
+  );
+}
+
+/** Keeps its message to itself, so showing one doesn't re-draw the page behind it. */
+function Toast({ say }: { say: { current: (m: string) => void } }) {
+  const [msg, setMsg] = useState("");
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    let t: number | undefined;
+    say.current = (m) => {
+      clearTimeout(t);
+      if (!m) return setOn(false);
+      setMsg(m);
+      setOn(true);
+      t = window.setTimeout(() => setOn(false), Math.min(7000, 2600 + m.length * 40)); // longer messages stay longer
+    };
+    return () => clearTimeout(t);
+  }, [say]);
+  return (
+    <div className={`toast ${on ? "on" : ""}`} role="status" aria-live="polite">
+      {msg}
+    </div>
   );
 }

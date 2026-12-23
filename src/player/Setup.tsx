@@ -5,7 +5,7 @@ import { errMsg, useApi } from "../app/ApiCtx";
 import { deviceLabel, useApp } from "../app/ctx";
 import { absUrl } from "../app/router";
 import { Chibi, LOOKS } from "../components/Chibi";
-import { SPECIALS } from "../components/Specials";
+import { SPECIALS } from "../components/looks";
 import { Seg } from "../components/ui";
 import { cleanName, normEmpId, validEmpId, validName } from "../lib/security";
 import type { UnitType } from "../types";
@@ -88,11 +88,6 @@ export function Welcome() {
           {b.logo && <img className="hero-logo" src={b.logo} alt="" />}
           <div className="tag">{pub.name}</div>
         </div>
-        {features.sprint && (
-          <span className="scribble" aria-hidden="true">
-            1 min a day!
-          </span>
-        )}
         <h1 className="mega" style={{ fontSize: size }} aria-label={b.productName}>
           {top && (
             <>
@@ -102,6 +97,11 @@ export function Welcome() {
           )}
           <span className="ink">{bottom}</span>
         </h1>
+        {features.sprint && (
+          <span className="scribble" aria-hidden="true">
+            1 min a day!
+          </span>
+        )}
         <p className="hero-sub">{b.tagline || "Quick quizzes for your team. Learn something new, earn points and climb the board."}</p>
         <div className="lineup" aria-hidden="true">
           <Chibi look={3} variant="full" size={104} mood="happy" equipped={{ face: "shades" }} />
@@ -139,7 +139,7 @@ export function Welcome() {
       {!locked && si.empId && (
         <>
           <button type="button" className="btn primary block" onClick={() => go({ v: "login" })}>
-            I already play — sign in with my Employee ID
+            Sign in with my Employee ID
           </button>
           {!emailUser && (
             <button type="button" className="btn lime block" onClick={() => go({ v: "setup" })}>

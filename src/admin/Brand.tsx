@@ -209,7 +209,7 @@ function Preview({ b, l }: { b: Branding; l: Labels }) {
         <span className="bp-coins" style={{ background: primary, color: ink }}>120</span>
       </div>
       <div className="bp-body">
-        <p className="bp-hi">Hi Nadia 👋</p>
+        <p className="bp-hi">Hi Nadia</p>
         {b.tagline && <p className="bp-tag" style={{ color: ink, opacity: 0.75 }}>{b.tagline}</p>}
         <div className="bp-hero" style={{ background: primary, color: ink }}>
           <span className="bp-kicker" style={{ background: ink, color: primary }}>Today's sprint</span>

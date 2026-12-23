@@ -88,14 +88,21 @@ export function JoinPage({ pin }: { pin?: string }) {
     },
     [api],
   );
+  // the PIN box shows straight away; a PIN typed before the sign-in finished waits its turn
+  const [queued, setQueued] = useState("");
+  useEffect(() => {
+    if (!ready || !queued) return;
+    setQueued("");
+    void find(queued);
+  }, [ready, queued, find]);
   useEffect(() => {
     if (ready && pin && /^\d{6}$/.test(pin) && !found) void find(pin);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, pin]);
 
-  if (!ready || (pin && busy && !found)) return <Loading text="Finding your game…" />;
+  if (pin && !found && !err && (!ready || busy)) return <Loading text="Finding your game…" />;
   if (found && user) return <Joined found={found} onLeave={() => (setFound(null), nav({ r: "join" }))} />;
-  return <PinEntry initial={pin} err={err} busy={busy} onSubmit={(p) => void find(p)} />;
+  return <PinEntry initial={pin} err={err} busy={busy || !!queued} onSubmit={(p) => (ready ? void find(p) : setQueued(p))} />;
 }
 
 function PinEntry({ initial, err, busy, onSubmit }: { initial?: string; err: string; busy: boolean; onSubmit: (pin: string) => void }) {

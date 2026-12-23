@@ -9,6 +9,8 @@ import { Modal } from "../components/ui";
 import { useApi, errMsg } from "./ApiCtx";
 import { LS, randHex } from "../lib/util";
 import { pushDisable } from "../lib/pwa";
+import { glide } from "./transition";
+import { LobbySkeleton } from "../components/Skeleton";
 
 export type PView =
   | { v: "welcome" }
@@ -86,6 +88,7 @@ export function TenantProvider({ pub, area, role, superUser = false, children }:
   const [meCard, setMeCard] = useState<Player | null>(null);
   const meRef = useRef<string | null>(null);
   const [checked, setChecked] = useState(area === "admin");
+  const [slow, setSlow] = useState(false);
   const [view, setView] = useState<PView>({ v: "lobby" });
   const [confirm, setConfirm] = useState<ConfirmReq | null>(null);
   const tid = pub.id;
@@ -94,27 +97,43 @@ export function TenantProvider({ pub, area, role, superUser = false, children }:
   useEffect(() => {
     if (area !== "player") return;
     let live = true;
+    let known = false; // has the server answered yet?
+    let again: ReturnType<typeof setTimeout> | undefined;
+    let wait = 1500;
     const check = () =>
       api.myPlayer(tid).then(
         (p) => {
           if (!live) return;
+          known = true;
           if (meRef.current && !p) toast("You were signed in on another device, or an admin signed you out.");
           meRef.current = p?.uid || null;
           setMeUid(p?.uid || null);
           setMeCard(p);
           setChecked(true);
         },
-        () => live && setChecked(true),
+        () => {
+          if (!live || known) return;
+          // no connection at the start: someone who's signed in must not land on the sign-in page, so keep trying
+          if (!api.user()) return setChecked(true);
+          setSlow(true);
+          clearTimeout(again);
+          again = setTimeout(check, (wait = Math.min(15_000, wait * 1.6)));
+        },
       );
+    /** The regular check only asks for the card's id; the whole card is read when that changed. */
+    const recheck = () => api.myPlayerId(tid).then((id) => void (live && (id ?? null) !== meRef.current && check()), () => undefined);
     check();
     // one device at a time: re-check every 30 s while the tab is showing, and whenever it comes back
-    const t = setInterval(() => document.visibilityState !== "hidden" && check(), 30_000);
-    const onVis = () => document.visibilityState === "visible" && check();
+    const t = setInterval(() => document.visibilityState !== "hidden" && void recheck(), 30_000);
+    const onVis = () => document.visibilityState === "visible" && void (known ? recheck() : check());
+    window.addEventListener("online", onVis);
     document.addEventListener("visibilitychange", onVis);
     const un = api.onAuth(() => check());
     return () => {
       live = false;
       clearInterval(t);
+      clearTimeout(again);
+      window.removeEventListener("online", onVis);
       document.removeEventListener("visibilitychange", onVis);
       un();
     };
@@ -138,10 +157,55 @@ export function TenantProvider({ pub, area, role, superUser = false, children }:
   const stats = useMemo(() => Object.fromEntries(players.map((p) => [p.uid, statsOf(p, d.dq)])), [players, d.dq]);
   const me = meUid ? d.players[meUid] || (meCard ?? undefined) : undefined;
 
-  const go = useCallback((v: PView) => {
-    setView(v);
-    window.scrollTo(0, 0);
+  // Screens inside the player app aren't addresses, but the phone's Back button should still work: leaving the
+  // lobby adds one step to the browser's history, and Back (the phone's or ours) returns to the lobby.
+  const deep = useRef(false);
+  const inPlay = useRef(false);
+  const skipPop = useRef(0);
+  const lobbyY = useRef(0);
+  const show = useCallback((v: PView) => {
+    const home = v.v === "lobby" || v.v === "welcome";
+    if (home === !deep.current && home) window.scrollTo(0, 0);
+    if (!home && !deep.current) lobbyY.current = window.scrollY;
+    const dir = home ? (deep.current ? "out" : "fade") : deep.current ? "fade" : "in";
+    deep.current = !home;
+    inPlay.current = v.v === "play";
+    glide(() => {
+      setView(v);
+      window.scrollTo(0, dir === "out" ? lobbyY.current : 0); // back in the lobby: where they left it
+    }, dir);
   }, []);
+  const go = useCallback(
+    (v: PView) => {
+      const home = v.v === "lobby" || v.v === "welcome";
+      if (area === "player") {
+        if (!home && !deep.current) history.pushState({ aaDeep: 1 }, "", location.href);
+        else if (home && deep.current && (history.state as { aaDeep?: number } | null)?.aaDeep) {
+          skipPop.current++;
+          history.back();
+        }
+      }
+      show(v);
+    },
+    [area, show],
+  );
+  useEffect(() => {
+    if (area !== "player") return;
+    // reloaded while on an inner screen: we start in the lobby again, so that history step isn't one of ours any more
+    if ((history.state as { aaDeep?: number } | null)?.aaDeep) history.replaceState(null, "", location.href);
+    const f = () => {
+      if (skipPop.current) return void skipPop.current--;
+      if (deep.current && inPlay.current) {
+        // Back in the middle of a quiz: stay, and ask first (the clock keeps running)
+        history.pushState({ aaDeep: 1 }, "", location.href);
+        window.dispatchEvent(new Event("aa:leave"));
+        return;
+      }
+      if (deep.current && !(history.state as { aaDeep?: number } | null)?.aaDeep) show({ v: "lobby" });
+    };
+    window.addEventListener("popstate", f);
+    return () => window.removeEventListener("popstate", f);
+  }, [area, show]);
   const approve = useCallback((req: ConfirmReq) => setConfirm(req), []);
   const can = useCallback((min: Role) => !!role && RANK[role] >= RANK[min], [role]);
   const setMe = useCallback((p: Player | null) => {
@@ -157,10 +221,10 @@ export function TenantProvider({ pub, area, role, superUser = false, children }:
       meRef.current = null;
       setMeUid(null);
       setMeCard(null);
-      setView({ v: "welcome" });
+      go({ v: "welcome" });
       if (msg) toast(msg);
     },
-    [api, toast, area, tid],
+    [api, toast, area, tid, go],
   );
   const refresh = useCallback(() => api.refresh(tid), [api, tid]);
   const download = useCallback((f: string, t: string, m?: string) => api.download(f, t, m), [api]);
@@ -170,11 +234,11 @@ export function TenantProvider({ pub, area, role, superUser = false, children }:
     () => (d.tenant ? { ...pub, name: d.tenant.name, branding: d.tenant.branding, labels: d.tenant.labels, features: d.cfg.features, signIn: d.cfg.signIn } : pub),
     [pub, d.tenant, d.cfg],
   );
-  const value: Ctx = {
+  const value: Ctx = useMemo(() => ({
     api, pub: livePub, tid, slug: pub.slug, labels: livePub.labels, features: d.loaded ? d.cfg.features : pub.features, d, me, players, stats, view, go, toast, run, approve,
     role, can, superUser, area, setMe, signOut, refresh, download,
-  };
-  if (!checked) return null;
+  }), [api, livePub, tid, pub.slug, pub.features, d, me, players, stats, view, go, toast, run, approve, role, can, superUser, area, setMe, signOut, refresh, download]);
+  if (!checked) return <LobbySkeleton note={slow ? "Connecting…" : undefined} />;
   return (
     <C.Provider value={value}>
       {children}

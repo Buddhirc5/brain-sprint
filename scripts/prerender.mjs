@@ -71,7 +71,59 @@ if (!demoFile && existsSync(assets))
   for (const f of readdirSync(assets))
     if (/^(anton|figtree).*\.woff2$/.test(f)) fonts += `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />\n    `;
 
-const template = readFileSync(join(outDir, "index.html"), "utf8");
+/* What the inline boot script in index.html needs: which files each part of the app is made of (from Vite's
+   manifest), the backend's public address, and the landing page's hero picture. */
+const boot = (() => {
+  const mf = join(outDir, ".vite", "manifest.json");
+  if (demoFile || !existsSync(mf)) return null;
+  const m = JSON.parse(readFileSync(mf, "utf8"));
+  const deps = (key, seen = new Set()) => {
+    if (!m[key] || seen.has(key) || m[key].isEntry) return seen; // the entry chunk is already in the page
+    seen.add(key);
+    (m[key].imports || []).forEach((k) => deps(k, seen));
+    return seen;
+  };
+  // files the page already loads with the entry
+  const inPage = new Set(Object.keys(m).filter((k) => m[k].isEntry).flatMap((k) => (m[k].imports || []).flatMap((i) => [...deps(i)])));
+  // a page whose chunk also holds shared code is listed by its chunk name ("_TenantApp-….js") instead of its path
+  const find = (src) => (m[src] ? src : Object.keys(m).find((k) => m[k].isDynamicEntry && m[k].name === src.split("/").pop().replace(/\.tsx?$/, "")));
+  const files = (...keys) => [
+    ...new Set(
+      keys.flatMap((src) => {
+        const k = find(src);
+        if (!k) throw new Error(`prerender: ${src} is not in the build manifest`);
+        return [...deps(k)].filter((x) => !inPage.has(x)).flatMap((x) => [m[x].file, ...(m[x].css || [])]);
+      }),
+    ),
+  ].map((f) => "/" + f);
+  rmSync(join(outDir, ".vite"), { recursive: true, force: true });
+  return {
+    ...(supabase && env.VITE_SUPABASE_ANON_KEY ? { u: supabase, k: env.VITE_SUPABASE_ANON_KEY } : {}),
+    hero: ["/hero-bg-1600.webp", "/hero-bg-900.webp 900w, /hero-bg-1200.webp 1200w, /hero-bg-1600.webp 1600w", "(max-width: 700px) 380px, (min-width: 1440px) 1440px, 100vw"],
+    c: {
+      "*": supabase ? files("src/api/supabase/index.ts") : [],
+      t: files("src/pages/TenantApp.tsx"),
+      admin: files("src/pages/AdminApp.tsx"),
+      host: files("src/live/HostScreen.tsx"),
+      join: files("src/live/JoinPage.tsx"),
+      vote: files("src/polls/VotePage.tsx"),
+      present: files("src/polls/Presenter.tsx"),
+      signin: files("src/pages/SignIn.tsx"),
+      super: files("src/super/SuperApp.tsx"),
+    },
+  };
+})();
+/** Hold the landing page's pictures back until the inline script after #root says they're wanted. */
+const later = (html) =>
+  demoFile
+    ? html
+    : html.replace(/<(img|image)\b([^>]*)>/g, (all, tag, attrs) => {
+        const names = [];
+        const out = attrs.replace(/\s(src|srcSet|srcset|href)="/g, (_, n) => (names.push(n.toLowerCase()), ` data-l-${n.toLowerCase()}="`));
+        return names.length ? `<${tag} data-later="${names.reverse().join("|")}"${out}>` : all;
+      });
+
+const template = readFileSync(join(outDir, "index.html"), "utf8").replace('name="aa-boot" content=""', () => `name="aa-boot" content="${boot ? esc(JSON.stringify(boot)) : ""}"`);
 if (!template.includes('<div id="root"></div>')) throw new Error("prerender: #root placeholder not found");
 // the inline script in index.html is allowed by its hash in vercel.json's Content-Security-Policy:
 // stop the build if they drift apart (the site would otherwise run without that script)
@@ -106,7 +158,7 @@ function page(m) {
     .replace(/(<meta name="twitter:title" content=")[^"]*"/, `$1${t}"`)
     .replace(/(<meta name="twitter:description" content=")[^"]*"/, `$1${d}"`)
     .replace("<!--seo-->", head)
-    .replace('<div id="root"></div>', `<div id="root">${render(m.path)}</div>`);
+    .replace('<div id="root"></div>', `<div id="root">${later(render(m.path))}</div>`);
 }
 
 writeFileSync(join(outDir, "index.html"), page(HOME_META));
@@ -130,3 +182,4 @@ if (!demoFile) {
 }
 rmSync(ssrDir, { recursive: true, force: true });
 console.log(`prerender: ${written.join(", ")} written${site ? ` (site ${site})` : ""}`);
+process.exit(0); // the app bundle imported above may hold a timer or channel open

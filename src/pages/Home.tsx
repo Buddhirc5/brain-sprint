@@ -132,17 +132,20 @@ const HERO_BOARD: [string, string, string, number][] = [
 ];
 const HERO_CROWD: [number, "cheer" | "happy" | "idle", string][] = [
   [5, "happy", "+50 coins!"],
-  [12, "cheer", "7-day streak 🔥"],
+  [12, "cheer", "7-day streak"],
   [0, "happy", ""],
 ];
+// phones: the scene is a soft backdrop under the copy, so a mid-size picture is plenty
+const HERO_SET = "/hero-bg-900.webp 900w, /hero-bg-1200.webp 1200w, /hero-bg-1600.webp 1600w";
+const HERO_SIZES = "(max-width: 700px) 380px, (min-width: 1440px) 1440px, 100vw";
 function Hero() {
   return (
     <section className="h-hero">
       <img
         className="h-hero-bg"
         src="/hero-bg-1600.webp"
-        srcSet="/hero-bg-900.webp 900w, /hero-bg-1600.webp 1600w"
-        sizes="(min-width: 1440px) 1440px, 100vw"
+        srcSet={HERO_SET}
+        sizes={HERO_SIZES}
         width={1600}
         height={1073}
         alt=""

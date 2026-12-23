@@ -6,15 +6,10 @@
    so they drop into every avatar, leaderboard and live-game spot, and wear store items too.
    ===================================================================== */
 import type { CSSProperties, ReactNode } from "react";
-import { accessories, type Mood } from "./Chibi";
+import { accessories } from "./VectorChibi";
+import { SPECIALS, type Mood, type SpecialKey } from "./looks";
 import type { Equipped } from "../types";
 import { BG_FILL } from "../lib/catalog";
-
-export type SpecialKey = "explorer" | "puff";
-export const SPECIALS: { key: SpecialKey; name: string; bg: string }[] = [
-  { key: "explorer", name: "Wren the explorer", bg: "#BDF2D5" },
-  { key: "puff", name: "Puff the bunny", bg: "#FFD6E8" },
-];
 
 const INK = "#1B1A17";
 

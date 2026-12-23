@@ -308,7 +308,7 @@ function SprintResult({ g, fresh }: { g: Game; fresh?: boolean }) {
 
       {misses.length > 0 ? (
         <button type="button" className="sc-cta" onClick={() => go({ v: "retry", gid })}>
-          <span className="sc-ic" aria-hidden="true">🎯</span>
+          <span className="sc-ic" aria-hidden="true"><Icon.target /></span>
           <span>
             <b>Second chance</b>
             <small>
@@ -320,7 +320,7 @@ function SprintResult({ g, fresh }: { g: Game; fresh?: boolean }) {
       ) : (
         correct === run.total && (
           <p className="sc-flawless">
-            <span aria-hidden="true">✨</span> Flawless — no second chance needed.
+            <span aria-hidden="true"><Icon.spark /></span> Flawless — no second chance needed.
           </p>
         )
       )}

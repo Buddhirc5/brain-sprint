@@ -264,7 +264,7 @@ code.box { display: block; background: var(--paper); border-radius: var(--r-sm);
 .sp-card .btn { justify-self: start; margin-top: 4px; }
 
 /* dashboard highlights */
-.hl-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; }
+.hl-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; }
 .hl-card { position: relative; display: grid; gap: 1px; padding: 12px 14px 12px 18px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow); overflow: hidden; min-width: 0; }
 .hl-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--lime-deep); }
 .hl-card.bad::before { background: var(--orange); }
@@ -387,3 +387,21 @@ code.box { display: block; background: var(--paper); border-radius: var(--r-sm);
 .pfr-track span { display: block; height: 100%; border-radius: 4px; }
 .pf-admin-modal .phone { padding: 0; max-width: 100%; }
 .pfr-mix { align-content: start; align-self: start; }
+
+/* ---------- portal bar: light, company + actions on top, tabs in one row under it ---------- */
+.adm-view { display: grid; gap: 16px; min-width: 0; animation: adm-in .2s ease-out both; }
+@keyframes adm-in { from { opacity: 0; transform: translateY(6px); } }
+.adm-nav:not(.su-nav) { background: var(--card); color: var(--ink); box-shadow: var(--shadow); padding: 12px 14px 0 18px; row-gap: 8px; }
+.adm-nav:not(.su-nav) .adm-brand { flex: 1; }
+.adm-nav:not(.su-nav) .adm-name { color: var(--ink); max-width: none; }
+.adm-nav:not(.su-nav) .icon-btn { background: var(--paper); color: var(--ink); }
+.adm-nav:not(.su-nav) .sess { color: var(--muted); text-transform: capitalize; }
+.adm-nav:not(.su-nav) .sess .dot { background: var(--good); }
+.adm-nav:not(.su-nav) .adm-tabs { order: 5; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; gap: 2px; margin: 0 -14px 0 -18px; padding: 0 10px; border-top: 1px solid var(--line); scrollbar-width: none; overscroll-behavior-x: contain; }
+.adm-nav:not(.su-nav) .adm-tabs::-webkit-scrollbar { display: none; }
+.adm-nav:not(.su-nav) .adm-tabs button { position: relative; flex: none; border-radius: 0; padding: 13px 12px 14px; color: var(--muted); transition: color .15s; }
+.adm-nav:not(.su-nav) .adm-tabs button:hover { color: var(--ink); }
+.adm-nav:not(.su-nav) .adm-tabs button.on { background: none; color: var(--ink); }
+.adm-nav:not(.su-nav) .adm-tabs button::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 4px; border-radius: 4px 4px 0 0; background: var(--lime-deep); transform: scaleX(0); transition: transform .2s cubic-bezier(.22,.8,.26,1); }
+.adm-nav:not(.su-nav) .adm-tabs button.on::after { transform: none; }
+.adm-nav:not(.su-nav) .adm-tabs button:focus-visible { outline-offset: -3px; }

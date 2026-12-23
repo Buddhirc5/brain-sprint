@@ -48,7 +48,7 @@ kbd { font: 700 11px/1 var(--body); border: 1.5px solid currentColor; border-rad
 .lv-ib[aria-pressed="true"] { background: var(--lime); color: var(--ink); }
 .lv-ib.lv-end { padding: 0 16px; font-weight: 800; font-size: 14px; }
 
-.lv-main { position: relative; z-index: 1; min-height: 0; display: grid; padding: 0 clamp(14px, 2.4vw, 44px); overflow: auto; }
+.lv-main { position: relative; z-index: 1; min-height: 0; display: grid; padding: 0 clamp(14px, 2.4vw, 44px); overflow: hidden auto; }
 .lv-foot { position: relative; z-index: 2; display: flex; align-items: center; justify-content: flex-end; gap: 18px; padding: clamp(10px, 1.6vh, 20px) clamp(14px, 2vw, 32px); }
 .lv-hint { margin-right: auto; font-weight: 700; opacity: .8; }
 .lv-go { min-height: 60px; padding: 0 30px; font-size: 1.25em; }
@@ -178,12 +178,13 @@ kbd { font: 700 11px/1 var(--body); border: 1.5px solid currentColor; border-rad
 .lv-row .rk.gold { background: #FFD84D; color: var(--ink); border-color: var(--ink); }
 .lv-row .rk.silver { background: #E3E1DA; color: var(--ink); border-color: var(--ink); }
 .lv-row .rk.bronze { background: #F2B68F; color: var(--ink); border-color: var(--ink); }
-.lv-lane { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.lv-lane { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-x: clip; }
 .lv-track { position: relative; height: clamp(34px, 4.6vh, 56px); border-radius: 999px; background: repeating-linear-gradient(90deg, rgba(22,21,18,.08) 0 18px, transparent 18px 30px); border: 2px dashed rgba(22,21,18,.2); }
 .lv-row.first .lv-track { border-color: rgba(22,21,18,.35); }
-.lv-trail { position: absolute; left: 0; top: 50%; height: 30%; transform: translateY(-50%); border-radius: 999px; background: var(--orange); width: calc(var(--pos) * (100% - 40px)); animation: lv-run 1.2s .3s cubic-bezier(.2,.8,.2,1) both; }
+.lv-trail { position: absolute; left: 0; top: 50%; height: 30%; border-radius: 999px; background: var(--orange); width: calc(100% - 40px); transform-origin: 0 50%; transform: translateY(-50%) scaleX(var(--pos)); animation: lv-run 1.2s .3s cubic-bezier(.2,.8,.2,1) both; }
 .lv-row.first .lv-trail { background: var(--ink); }
-.lv-racer { position: absolute; top: 50%; left: calc(var(--pos) * (100% - 48px)); transform: translateY(-58%); animation: lv-race 1.2s .3s cubic-bezier(.2,.8,.2,1) both; }
+/* the racer rides a box as wide as the lane, so moving it is a transform (no layout work every frame) */
+.lv-racer { position: absolute; top: 50%; left: 0; width: calc(100% - 48px); pointer-events: none; transform: translate(calc(var(--pos) * 100%), -58%); animation: lv-race 1.2s .3s cubic-bezier(.2,.8,.2,1) both; }
 .lv-racer .chibi { width: clamp(40px, 3.6vw, 60px); height: auto; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 3px var(--ink); }
 .lv-row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75em; display: flex; align-items: center; gap: 8px; }
 .lv-row .up { color: var(--good); font-size: .75em; }
@@ -326,8 +327,8 @@ kbd { font: 700 11px/1 var(--body); border: 1.5px solid currentColor; border-rad
 @keyframes lv-fill { from { transform: scaleX(0); } }
 @keyframes lv-stamp { 0% { opacity: 0; scale: 2.2; } 60% { opacity: 1; scale: .9; } 100% { opacity: 1; scale: 1; } }
 @keyframes lv-rays { to { transform: rotate(360deg); } }
-@keyframes lv-run { from { width: calc(var(--pos0) * (100% - 40px)); } }
-@keyframes lv-race { from { left: calc(var(--pos0) * (100% - 48px)); } }
+@keyframes lv-run { from { transform: translateY(-50%) scaleX(var(--pos0)); } }
+@keyframes lv-race { from { transform: translate(calc(var(--pos0) * 100%), -58%); } }
 @keyframes lv-sweep { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
 @keyframes lv-crown { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-6px) rotate(6deg); } }
 @keyframes lv-idle { 0%, 100% { transform: rotate(var(--r, 0deg)); } 50% { transform: rotate(var(--r, 0deg)) translateY(-3px); } }
@@ -416,8 +417,8 @@ kbd { font: 700 11px/1 var(--body); border: 1.5px solid currentColor; border-rad
 .lv-player.light .lv-pmode, .tone-brand .lv-pmode { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
 /* race mode (no timer): lanes move as answers come in, instead of replaying the scoreboard animation */
 .lv-row.race, .lv-row.race .lv-trail, .lv-row.race .lv-racer { animation: none; }
-.lv-row.race .lv-trail { transition: width .7s cubic-bezier(.2,.8,.2,1); }
-.lv-row.race .lv-racer { transition: left .7s cubic-bezier(.2,.8,.2,1); }
+.lv-row.race .lv-trail { transition: transform .7s cubic-bezier(.2,.8,.2,1); }
+.lv-row.race .lv-racer { transition: transform .7s cubic-bezier(.2,.8,.2,1); }
 .lv-row.race.done .lv-trail { background: var(--good, #2E9E4F); }
 .lv-row .lv-prog { font-size: .8em; opacity: .65; font-weight: 700; }
 .lv-row .lv-flag { font-size: .7em; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: var(--ink); color: #fff; }
@@ -601,3 +602,6 @@ kbd { font: 700 11px/1 var(--body); border: 1.5px solid currentColor; border-rad
 .lv-player.light .lv-mypick { border: 0; box-shadow: 0 10px 24px -8px rgba(16,24,40,.3), inset 0 0 0 4px #fff; }
 .lv-player.light .lv-vicon { box-shadow: 0 10px 24px -8px rgba(16,24,40,.3); }
 .lv-player.light .lv-meCard { box-shadow: 0 8px 20px -10px rgba(16,24,40,.25); }
+/* the "Correct" badge sits beside the answer, never on top of a long one */
+.lv-host.light .lv-stamp { position: relative; right: auto; top: auto; transform: none; flex: none; order: 1; }
+.lv-tile .lv-votes { order: 2; flex: none; }

@@ -8,9 +8,9 @@ const MOODS = Object.keys(MOOD_NAME) as StoryMood[];
 type Props = { q: DraftQ; i: number; setQ: (i: number, p: Partial<DraftQ>) => void };
 const QUAL: [0 | 1 | 2, string][] = [[2, "Best"], [1, "Okay"], [0, "Poor"]];
 const ENDING_HINT: [string, string][] = [
-  ["🏆 Star employee", "Every call was the best one."],
-  ["🙂 Good save", "You got there — a couple of choices could have been better."],
-  ["📘 Lesson learned", "A tough one. See below what would have worked better."],
+  ["Star employee", "Every call was the best one."],
+  ["Good save", "You got there — a couple of choices could have been better."],
+  ["Lesson learned", "A tough one. See below what would have worked better."],
 ];
 const BUCKET_C = ["c-lime", "c-blue", "c-pink"];
 

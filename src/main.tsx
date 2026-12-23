@@ -8,12 +8,17 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App";
 import { currentRoute, pathToHash } from "./app/router";
 import { initPwa, resolveAppStart } from "./lib/pwa";
+import { brandFromCache } from "./app/pubCache";
+import { sandboxOn } from "./app/sandbox";
+import { recoverFromOldBuild } from "./app/recover";
 
 // /signin, /t/acme … (no #) → #/signin, #/t/acme
 pathToHash();
 // the installed phone app opens on #/app → this device's company
 resolveAppStart();
 initPwa();
+recoverFromOldBuild();
+if (!sandboxOn()) brandFromCache();
 
 const root = document.getElementById("root")!;
 const app = (

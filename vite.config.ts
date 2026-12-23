@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { viteSingleFile } from "vite-plugin-singlefile";
@@ -15,13 +16,16 @@ export default defineConfig(() => {
     define: {
       ...(demoFile ? { "import.meta.env.VITE_DEMO": JSON.stringify("1") } : {}),
     },
+    resolve: { alias: { "@supabase/storage-js": fileURLToPath(new URL("./src/api/supabase/noStorage.ts", import.meta.url)) } },
     base: demoFile ? "./" : "/",
     build: {
       target: "es2020",
       outDir: demoFile ? "dist-demo" : "dist",
-      assetsInlineLimit: demoFile ? 100_000_000 : 4096,
+      // the character thumbnails stay files: inlined, all of them would download with the first script
+      assetsInlineLimit: demoFile ? 100_000_000 : (file) => (/assets\/art\//.test(file.replace(/\\/g, "/")) ? false : undefined),
       cssCodeSplit: !demoFile,
       sourcemap: false,
+      manifest: !demoFile, // read (then removed) by scripts/prerender.mjs to preload each page's files
       chunkSizeWarningLimit: 600, // the lazy Knowledge World chunk (three.js) is ~520 kB; it only loads when someone opens the game
     },
     server: { port: 5173 },

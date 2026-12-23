@@ -11,6 +11,7 @@ import { buildMap } from "../lib/arenaMap";
 import { WHO } from "../lib/answers";
 import { Avatar, certInfo, firstName, pubName } from "./common";
 import { AppCard } from "./AppCard";
+import { whenIdle } from "../app/lazyView";
 import { AwardModal, AwardTile, awardWho, isMine } from "../components/Award";
 import { Seg } from "../components/ui";
 import { LS } from "../lib/util";
@@ -28,11 +29,12 @@ export function Lobby() {
   const s = me ? stats[me.uid] : undefined;
   const t = todayKey();
   // fetch the 3D map's code while the lobby sits idle, so the Arena Map opens without a wait
+  // (not on mobile data that's slow or metered: it's the app's biggest file)
   useEffect(() => {
-    const load = () => void import("./map3d/Arena3D").catch(() => {});
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-    if (w.requestIdleCallback) w.requestIdleCallback(load, { timeout: 4000 });
-    else setTimeout(load, 2500);
+    if ((navigator as Navigator & { connection?: { effectiveType?: string } }).connection?.effectiveType === "3g") return;
+    let stop = () => {};
+    const t = setTimeout(() => (stop = whenIdle(() => void import("./map3d/Arena3D").catch(() => {}), 4000)), 2500);
+    return () => (clearTimeout(t), stop());
   }, []);
   const all = useMemo(() => sortGames(Object.values(d.games)), [d.games]);
   const { api, tid } = useApp();

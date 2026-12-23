@@ -287,7 +287,7 @@ function VoteSlide({ poll, slide, uid, brand }: { poll: Poll; slide: Slide; uid:
         {head}
         <div className="pv-content">
           <ContentSlide slide={slide} />
-          <span className="fine">👀 Look at the screen — the next question will appear here.</span>
+          <span className="fine ic-line"><Icon.eye /> Look at the screen — the next question will appear here.</span>
         </div>
       </div>
     );

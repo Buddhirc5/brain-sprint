@@ -6,7 +6,7 @@ import { useAdmin } from "../admin/Admin";
 import { href } from "../app/router";
 import { blankPoll, cleanSlide, isContentSlide } from "../api/engine";
 import { MAX_POLL_IMG_CHARS, MAX_SLIDE_IMG_CHARS, compressImage } from "../lib/image";
-import { Seg } from "../components/ui";
+import { Icon, Seg } from "../components/ui";
 import { useStageMode } from "../app/stageTheme";
 import { Mascot } from "../components/Chibi";
 import { clamp, fmtDT, newId, randHex } from "../lib/util";
@@ -61,7 +61,7 @@ export function PollsTab() {
         {can("editor") && (
           <>
             <button className="btn lime small" onClick={() => setPacks(true)}>
-              ✨ Starter library
+              <Icon.spark /> Starter library
             </button>
             <button className="btn primary small" onClick={() => setEditing(blankPoll(newId("poll"), tid, ""))}>
               <Ico.plus /> New poll
@@ -569,7 +569,7 @@ function PollEditor({ initial, onClose }: { initial: Poll; onClose: () => void }
                   <div className="pv-content">
                     {slide.type === "image" && slide.img && <img className="sl-img" src={slide.img} alt="" />}
                     {slide.body && <p>{slide.body}</p>}
-                    <span className="fine">👀 Look at the screen</span>
+                    <span className="fine ic-line"><Icon.eye /> Look at the screen</span>
                   </div>
                 ) : slide.type === "qa" ? (
                   <div className="stack" style={{ gap: 8 }}>

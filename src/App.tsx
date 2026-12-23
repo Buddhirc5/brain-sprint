@@ -9,6 +9,8 @@ import { LogoMark } from "./components/Logo";
 import { Home } from "./pages/Home";
 import { HOME_META, SECTION_META } from "./pages/seo";
 import { HAS_LIVE_BACKEND, exitSandbox, sandboxOn } from "./app/sandbox";
+import { Guard, Offline } from "./components/Guard";
+import { LobbySkeleton } from "./components/Skeleton";
 
 // Everything except the landing page loads on demand, so the first visit only downloads what it shows.
 const TenantApp = lazy(() => import("./pages/TenantApp").then((m) => ({ default: m.TenantApp })));
@@ -58,10 +60,11 @@ export default function App() {
         </div>
       </div>
     );
-  if (!api && route.r !== "home") return <Loading text="Warming up…" />;
+  if (!api && route.r !== "home") return route.r === "tenant" ? <LobbySkeleton /> : <Loading text="Loading…" />;
   return (
     <ApiProvider api={api ?? STUB}>
       <Router route={route} />
+      <Offline />
       {HAS_LIVE_BACKEND && api?.mode === "demo" && <SandboxBar />}
     </ApiProvider>
   );
@@ -238,7 +241,11 @@ function Router({ route }: { route: Route }) {
     default:
       el = <NotFound />;
   }
-  return <Suspense fallback={<Loading text="Loading…" />}>{el}</Suspense>;
+  return (
+    <Guard resetKey={pageKey}>
+      <Suspense fallback={route.r === "tenant" ? <LobbySkeleton /> : <Loading text="Loading…" />}>{el}</Suspense>
+    </Guard>
+  );
 }
 
 function NotFound() {

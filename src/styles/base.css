@@ -109,9 +109,10 @@ textarea.inp { resize: vertical; line-height: 1.4; }
 .lock-badge { width: 52px; height: 52px; border-radius: 16px; background: var(--lime); display: grid; place-items: center; }
 .lock-badge svg { width: 26px; height: 26px; }
 .toast {
+  will-change: transform;
   position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 30px);
   background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 14px;
-  opacity: 0; pointer-events: none; transition: .25s; z-index: 60; max-width: calc(100% - 32px); text-align: center;
+  opacity: 0; pointer-events: none; transition: transform .28s cubic-bezier(.22,.8,.26,1), opacity .2s; z-index: 60; width: max-content; max-width: calc(100vw - 32px); text-align: center;
 }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 /* while answering questions, messages show at the top so they never cover the answers */
@@ -134,6 +135,8 @@ body.in-play .toast.on { transform: translate(-50%, 0); }
 .speech.ink { background: var(--ink); color: #fff; }
 .speech.ink::after { border-right-color: var(--ink); }
 
+.modal-bg { animation: fade-in .16s ease-out; }
+@keyframes fade-in { from { opacity: 0; } }
 @keyframes pop { 0% { transform: scale(.94); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes rise { 0% { transform: translateY(10px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
@@ -152,7 +155,41 @@ body.in-play .toast.on { transform: translate(-50%, 0); }
 @media print { .sandbox-bar { display: none; } }
 
 /* deep links: hide the pre-rendered landing page until the app draws the real screen (see index.html + main.tsx) */
-.deep #root { visibility: hidden; }
+.deep #root { display: none; }
+.deep body::before { content: ""; position: fixed; left: 50%; top: 38%; width: 72px; height: 72px; margin: -36px; background: url("/favicon.svg") center / contain no-repeat; animation: boot 1.1s ease-in-out infinite alternate; }
+@keyframes boot { from { transform: scale(.92); opacity: .55; } to { transform: scale(1); opacity: 1; } }
+
+/* ---------- screen changes (app/transition.ts): only transform and opacity, so they stay smooth on any phone ---------- */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; animation-timing-function: cubic-bezier(.22,.8,.26,1); }
+[data-glide="in"]::view-transition-old(root) { animation-name: glide-out-l; }
+[data-glide="in"]::view-transition-new(root) { animation-name: glide-in-r; }
+[data-glide="out"]::view-transition-old(root) { animation-name: glide-out-r; }
+[data-glide="out"]::view-transition-new(root) { animation-name: glide-in-l; }
+[data-glide="fade"]::view-transition-old(root), [data-glide="fade"]::view-transition-new(root) { animation-duration: .18s; }
+@keyframes glide-in-r { from { transform: translateX(28px); opacity: 0; } }
+@keyframes glide-in-l { from { transform: translateX(-28px); opacity: 0; } }
+@keyframes glide-out-l { to { transform: translateX(-28px); opacity: 0; } }
+@keyframes glide-out-r { to { transform: translateX(28px); opacity: 0; } }
+
+/* ---------- placeholders while data loads ---------- */
+.sk-wrap { animation: sk-in .2s .12s ease-out both; }
+.sk { display: block; border-radius: var(--r-md); background: var(--card); opacity: .85; animation: sk 1.1s ease-in-out infinite alternate; }
+.sk.tint { background: var(--lime-soft); }
+.sk-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.sk-admin { display: grid; gap: 16px; }
+.sk-note { text-align: center; font-weight: 800; color: var(--muted); }
+@keyframes sk { to { opacity: .4; } }
+@keyframes sk-in { from { opacity: 0; } }
+@media (max-width: 760px) { .sk-admin .sk-row { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } .sk-admin .sk-row.two { grid-template-columns: 1fr; } }
+
+/* ---------- lost connection ---------- */
+.offline {
+  position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 95; transform: translate(-50%, -160%); opacity: 0; pointer-events: none;
+  padding: 9px 18px; border-radius: 999px; background: var(--yellow); color: #161512; font-weight: 800; font-size: 14px; box-shadow: 0 10px 24px -12px rgba(0,0,0,.4);
+  transition: transform .3s cubic-bezier(.22,.8,.26,1), opacity .2s; width: max-content; max-width: calc(100vw - 24px); text-align: center;
+}
+.offline.on { transform: translate(-50%, 0); opacity: 1; }
+.ic-line { display: inline-flex; align-items: center; gap: 6px; } .ic-line svg { width: 16px; height: 16px; flex: none; }
 
 /* ---------- loader for admin writes ---------- */
 .busy {

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useApp } from "../app/ctx";
 import { Chibi } from "../components/Chibi";
-import { Seg } from "../components/ui";
+import { Icon, Seg } from "../components/ui";
 import { board, RULES, unitBoard, windowStart, type Window } from "../lib/scoring";
 import type { UnitType } from "../types";
 import { unitTypes } from "../api/engine";
@@ -43,7 +43,7 @@ export function Board() {
                     <span className="sub num">{row.points.toLocaleString()} pts</span>
                     <span className="pod-stats" title={`${row.runs} quiz${row.runs === 1 ? "" : "zes"} · ${row.acc}% right`}>
                       <span className="num"><b>{row.runs}</b> quiz{row.runs === 1 ? "" : "zes"}</span>
-                      <span className="num">🎯 {row.acc}%</span>
+                      <span className="num"><Icon.target /> {row.acc}%</span>
                     </span>
                   </div>
                 );
